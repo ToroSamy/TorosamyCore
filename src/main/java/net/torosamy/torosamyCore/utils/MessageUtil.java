@@ -6,9 +6,7 @@ import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import net.minecraft.network.chat.IChatBaseComponent;
 import net.torosamy.torosamyCore.config.ConfigUtil;
-import org.bukkit.craftbukkit.v1_21_R5.util.CraftChatMessage;
 import org.bukkit.entity.Player;
 
 import java.time.Instant;
@@ -25,16 +23,6 @@ public abstract class MessageUtil {
     private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
     
     private static final GsonComponentSerializer GSON_COMPONENT_SERIALIZER = GsonComponentSerializer.gson();
-    
-    public static IChatBaseComponent nmsComponent(String text) {
-        return nmsComponent(null, text);
-    }
-    
-    public static IChatBaseComponent nmsComponent(Player player, String text) {
-        return CraftChatMessage.fromJSON(GSON_COMPONENT_SERIALIZER.serialize(
-                MINI_MESSAGE.deserialize(serialize(player, text))
-        ));
-    }
     
     public static Component deserialize(Player player, String message) {
         if (player != null) {

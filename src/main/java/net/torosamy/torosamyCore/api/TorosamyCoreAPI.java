@@ -1,14 +1,13 @@
 package net.torosamy.torosamyCore.api;
 
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.PacketPlayOutEntityStatus;
-import net.minecraft.server.level.EntityPlayer;
+import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.torosamy.torosamyCore.commands.RunCommands;
 import net.torosamy.torosamyCore.item.*;
 import net.torosamy.torosamyCore.item.meta.DisplayName;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
-import org.bukkit.craftbukkit.v1_21_R5.entity.CraftPlayer;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Entity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.*;
@@ -35,7 +34,13 @@ public class TorosamyCoreAPI {
         //去掉最后一个字符后的字符串
         return saveToString.substring(0, saveToString.length() - 1);
     }
-    
+    public static void playAnimation(Player player) {
+        ServerPlayer handle = ((CraftPlayer) player).getHandle();
+
+        ClientboundAnimatePacket packet = new ClientboundAnimatePacket(handle, 1);
+
+        handle.connection.send(packet);
+    }
     public static Sound getSound(String name) {
         NamespacedKey key = NamespacedKey.minecraft(
                 name.toLowerCase().replace("_", ".")
@@ -188,17 +193,6 @@ public class TorosamyCoreAPI {
         return result;
     }
     
-    public static void sendPacket(Player player, Packet<?> packet) {
-        ((CraftPlayer)player).getHandle().g.b(packet);
-    }
-    
-    public static void playAnimation(Player player) {
-        EntityPlayer nms = ((CraftPlayer) player).getHandle();
-
-        PacketPlayOutEntityStatus packet = new PacketPlayOutEntityStatus(nms, (byte)35);
-
-        TorosamyCoreAPI.sendPacket(player, packet);
-    }
     
     public static boolean isPlayerStill(Location current, Location start) {
         return current.getX() == start.getX() &&
