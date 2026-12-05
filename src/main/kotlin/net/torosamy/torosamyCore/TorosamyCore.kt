@@ -6,7 +6,7 @@ import net.torosamy.torosamyCore.holder.HandItemHolder
 import net.torosamy.torosamyCore.holder.NearbyHolder
 import net.torosamy.torosamyCore.holder.RandomNumberHolder
 import net.torosamy.torosamyCore.holder.TimeHolder
-import net.torosamy.torosamyCore.inventory.InventoryBlocker
+import net.torosamy.torosamyCore.menu.MenuListener
 import net.torosamy.torosamyCore.request.RequestManager
 import net.torosamy.torosamyCore.request.RequestCancelListener
 import net.torosamy.torosamyCore.utils.MessageUtil
@@ -28,7 +28,7 @@ class TorosamyCore : JavaPlugin() {
         
         ConfigUtil.initConfig()
         ConfigUtil.reloadConfig()
-        server.pluginManager.registerEvents(InventoryBlocker(), this)
+        server.pluginManager.registerEvents(MenuListener(), this)
         server.pluginManager.registerEvents(RequestCancelListener(), this)
         RANDOM_NUMBER_HOLDER.register()
         NEARBY_HOLDER.register()

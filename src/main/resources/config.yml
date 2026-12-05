@@ -10,7 +10,9 @@ script-max-depth: 16
 script-max-depth-message: "&b[服务器娘]&c脚本执行超过最大嵌套数"
 script-chain-break-message: "&b[服务器娘]&c脚本链因解析失败而中断"
 
-
+menu-default-item:
+  display: "&e装饰线"
+  material: GRAY_STAINED_GLASS_PANE
 
 item-attribute-keys:
   display: "display"
