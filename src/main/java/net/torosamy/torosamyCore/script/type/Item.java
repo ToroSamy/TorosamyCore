@@ -51,10 +51,18 @@ public class Item implements Script {
 
         List<ItemStack> items = hasItem(player, amount, material);
         if (!items.isEmpty()) {
-            if (optionContent.getTag().equals("take")) {
+            String mode = optionContent.getTag();
+
+            if (mode.equals("take")) {
                 takeItem(items, amount);
+                return ScriptResult.success();
             }
-            return ScriptResult.success();
+
+            if (mode.equals("judge")) {
+                return ScriptResult.success();
+            }
+
+            return ScriptResult.fail();
         }
 
         if (!scriptContent.getModifier().isEmpty()) {

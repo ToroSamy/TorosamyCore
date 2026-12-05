@@ -21,6 +21,6 @@ public class BreakChain implements Script {
     // "[break]"
     @Override
     public ScriptResult handle(Player player, ScriptContent scriptContent) {
-        return ScriptResult.success();
+        return ScriptResult.breakChain();
     }
 }

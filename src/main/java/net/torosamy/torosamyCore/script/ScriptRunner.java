@@ -32,29 +32,67 @@ public class ScriptRunner {
             return false;
         }
 
-        for (String it : scripts) {
-            ScriptContent scriptContent = ScriptContent.parse(replaceHolder(it));
-            if (scriptContent == null) {
-                break;
+        depth++;
+
+        try {
+            return runScripts(scripts);
+        } finally {
+            depth--;
+        }
+    }
+
+    private boolean runScripts(List<String> scripts) {
+        for (String line : scripts) {
+            if (line == null || line.isBlank()) {
+                continue;
             }
 
-            Script script = matchType(scriptContent);
-            if (script == null) {
-                break;
+            ScriptContent content = ScriptContent.parse(replaceHolder(line));
+
+            if (content == null) {
+                warnChainBreak(line);
+                continue;
             }
 
-            if (!handleScriptResult(script.handle(player, scriptContent))) {
-                break;
+            Script type = matchType(content);
+
+            if (type == null) {
+                warnChainBreak(line);
+                continue;
+            }
+
+            ScriptResult result = type.handle(player, content);
+
+            if (result.isNotMatched()) {
+                continue;
+            }
+
+            if (result.isBreak()) {
+                return true;
+            }
+
+            if (result.isFailed()) {
+                runDenyScripts(result);
+                return false;
             }
         }
 
-        depth++;
         return true;
     }
 
-    private Script matchType(ScriptContent scriptContent) {
+    private void warnChainBreak(String line) {
+        String message = ConfigUtil.MAIN_CONFIG.scriptChainBreakMessage;
+
+        if (message == null || message.isEmpty()) {
+            return;
+        }
+
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component(message + " &7(" + line + ")"));
+    }
+
+    private Script matchType(ScriptContent content) {
         for (Script type : SCRIPT_TYPES) {
-            if (type.match(scriptContent)) {
+            if (type.match(content)) {
                 return type;
             }
         }
@@ -62,23 +100,20 @@ public class ScriptRunner {
         return null;
     }
 
-    private boolean handleScriptResult(ScriptResult scriptResult) {
-        if (!scriptResult.breakChain()) {
-            return true;
+    private void runDenyScripts(ScriptResult result) {
+        if (result.getModifier().isEmpty()) {
+            return;
         }
 
-        if (scriptResult.getModifier().isEmpty()) {
-            return false;
-        }
+        List<String> denyScripts = this.denyScripts.get(result.getModifier());
 
-        List<String> denyScripts = this.denyScripts.get(scriptResult.getModifier());
         if (denyScripts == null) {
-            return false;
+            return;
         }
 
         run(denyScripts);
-        return false;
     }
+
 
     private String replaceHolder(String scriptLine) {
         if (scriptLine == null) {
@@ -93,7 +128,7 @@ public class ScriptRunner {
     }
 
     private static final List<Script> SCRIPT_TYPES = List.of(
-//            BreakChain.getInstance(),
+            BreakChain.getInstance(),
             Permission.getInstance(),
             Sneak.getInstance(),
             ActionBar.getInstance(),
@@ -116,5 +151,4 @@ public class ScriptRunner {
             CustomItem.getInstance(),
             Item.getInstance()
     );
-
 }
