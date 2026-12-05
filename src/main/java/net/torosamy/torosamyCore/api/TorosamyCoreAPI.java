@@ -2,7 +2,7 @@ package net.torosamy.torosamyCore.api;
 
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.server.level.ServerPlayer;
-import net.torosamy.torosamyCore.commands.RunCommands;
+import net.torosamy.torosamyCore.script.ScriptRunner;
 import net.torosamy.torosamyCore.item.*;
 import net.torosamy.torosamyCore.item.meta.DisplayName;
 import org.bukkit.NamespacedKey;
@@ -52,18 +52,17 @@ public class TorosamyCoreAPI {
         
         return sound;
     }
-    
-    
-    public static boolean runCommands(Player player, List<String> commands) {
-        return new RunCommands(Map.of()).runCommands(player, commands);
+
+    public static boolean runScripts(Player player, List<String> scripts) {
+        return new ScriptRunner(player, Map.of(), Map.of()).run(scripts);
+    }
+
+    public static boolean runScripts(Player player, List<String> scripts, Map<String, List<String>> denyScripts) {
+        return new ScriptRunner(player, denyScripts, Map.of()).run(scripts);
     }
     
-    public static boolean runCommands(Player player, List<String> commands, Map<String, List<String>> denyCommands) {
-        return new RunCommands(denyCommands).runCommands(player, commands);
-    }
-    
-    public static boolean runCommands(Player player, List<String> commands, Map<String, List<String>> denyCommands, Map<String, String> holders) {
-        return new RunCommands(denyCommands).putHolder(holders).runCommands(player, commands);
+    public static boolean runScripts(Player player, List<String> scripts, Map<String, List<String>> denyScripts, Map<String, String> holders) {
+        return new ScriptRunner(player, denyScripts, holders).run(scripts);
     }
     
     public static int getTotalPage(int totalSize, int pageSize) {
@@ -192,7 +191,7 @@ public class TorosamyCoreAPI {
         }
         return result;
     }
-    
+
     
     public static boolean isPlayerStill(Location current, Location start) {
         return current.getX() == start.getX() &&

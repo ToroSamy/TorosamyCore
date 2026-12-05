@@ -8,6 +8,8 @@ public class MainConfig implements IConfigManage {
     public String adminType;
     public String unknownType;
     public String reloadMessage;
+    public String scriptMaxDepthMessage;
+    public Integer scriptMaxDepth = 16;
 
     public ItemAttributeKeys itemAttributeKeys = new ItemAttributeKeys();
     public class ItemAttributeKeys implements IConfigManage {

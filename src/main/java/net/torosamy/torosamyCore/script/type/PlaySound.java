@@ -1,0 +1,46 @@
+package net.torosamy.torosamyCore.script.type;
+
+import net.torosamy.torosamyCore.script.ScriptContent;
+import net.torosamy.torosamyCore.script.ScriptResult;
+import org.bukkit.SoundCategory;
+import org.bukkit.entity.Player;
+
+public class PlaySound implements Script {
+    private static final PlaySound INSTANCE = new PlaySound();
+
+    private PlaySound() {}
+
+    public static PlaySound getInstance() {
+        return INSTANCE;
+    }
+
+    @Override
+    public String tagName() {
+        return "sound";
+    }
+
+    // "[sound] block.note_block.pling"
+    // "[sound] block.note_block.pling 1.0 1.2"
+    @Override
+    public ScriptResult handle(Player player, ScriptContent scriptContent) {
+        String[] values = scriptContent.getContent().strip().split("\\s+");
+        if (values.length == 0 || values[0].isEmpty()) {
+            return ScriptResult.fail();
+        }
+
+        float volume = values.length > 1 ? parseFloat(values[1], 1.0f) : 1.0f;
+        float pitch = values.length > 2 ? parseFloat(values[2], 1.0f) : 1.0f;
+
+        player.playSound(player.getLocation(), values[0], SoundCategory.VOICE, volume, pitch);
+
+        return ScriptResult.success();
+    }
+
+    private float parseFloat(String value, float fallback) {
+        try {
+            return Float.parseFloat(value);
+        } catch (NumberFormatException exception) {
+            return fallback;
+        }
+    }
+}

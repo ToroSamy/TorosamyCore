@@ -6,6 +6,7 @@ import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.title.Title;
 import net.torosamy.torosamyCore.config.ConfigUtil;
 import org.bukkit.entity.Player;
 
@@ -23,7 +24,19 @@ public abstract class MessageUtil {
     private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
     
     private static final GsonComponentSerializer GSON_COMPONENT_SERIALIZER = GsonComponentSerializer.gson();
-    
+
+    public static Title smallTitle(String text) {
+        return title(MessageUtil.component("§r"), MessageUtil.component(text));
+    }
+
+    public static Title bigTitle(String text) {
+        return title(MessageUtil.component(text), MessageUtil.component("§r"));
+    }
+
+    public static Title title(Component big, Component small) {
+        return Title.title(big, small);
+    }
+
     public static Component deserialize(Player player, String message) {
         if (player != null) {
             message = PlaceholderAPI.setPlaceholders(player, message);
