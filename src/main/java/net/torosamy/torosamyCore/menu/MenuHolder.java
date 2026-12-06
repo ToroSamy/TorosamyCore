@@ -14,12 +14,12 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public abstract class MenuHolder implements InventoryHolder {
     private static final ItemStack fillItem = TorosamyCoreAPI.generateItem(new ConfigFile(TorosamyCore.plugin, "config.yml").getConfig().getConfigurationSection("menu-default-item"));
+
+    private static final Map<String, MenuHolder> MENUS = new HashMap<>();
 
     protected final Inventory inventory;
 
@@ -33,23 +33,70 @@ public abstract class MenuHolder implements InventoryHolder {
 
     private final Map<Integer, Map<String, String>> holder = new HashMap<>();
 
+    protected abstract void handleClick(InventoryClickEvent event, Player player);
+
     public MenuHolder(String menuName, String title, int size, boolean fill) {
+        this(menuName, title, size, fill, List.of());
+    }
+
+    public MenuHolder(String menuName, String title, int size, boolean fill, List<Integer> fillSlots) {
         this.menuName = menuName;
 
         size = formatSize(size);
 
-        Inventory inventory = Bukkit.createInventory(this, size, MessageUtil.component(title));
+        this.inventory = Bukkit.createInventory(this, size, MessageUtil.component(title));
 
-        if (fill) {
-            for (int i = 0; i < size; i++) {
-                inventory.setItem(i, fillItem);
-            }
-        }
-
-        this.inventory = inventory;
+        fill(fill, fillSlots);
     }
 
-    protected abstract void handleClick(InventoryClickEvent event, Player player);
+
+    public static <T extends MenuHolder> T getMenu(String menuName, Class<T> type) {
+        Objects.requireNonNull(type, "type");
+        MenuHolder menuHolder = MENUS.get(menuName);
+
+        if (!type.isInstance(menuHolder)) {
+            return null;
+        }
+
+        return type.cast(menuHolder);
+    }
+
+    public static <T extends MenuHolder> void clearMenus(Class<T> type) {
+        Objects.requireNonNull(type, "type");
+        MENUS.entrySet().removeIf(entry -> type.isInstance(entry.getValue()));
+    }
+
+    public static <T extends MenuHolder> List<String> getMenuNames(Class<T> type) {
+        List<String> names = new ArrayList<>();
+        MENUS.forEach((menuName, menu)-> {
+            if (type.isInstance(menu)) {
+                names.add(menuName);
+            }
+        });
+        return names;
+    }
+
+    public static MenuHolder removeMenu(String menuName) {
+        return MENUS.remove(menuName);
+    }
+
+    public static int formatSize(int size) {
+        if (size < 9) {
+            return 9;
+        }
+        if (size > 54) {
+            return 54;
+        }
+        return (size + 8) / 9 * 9;
+    }
+
+    protected final void register(boolean force) {
+        if (!force && MENUS.containsKey(this.menuName)) {
+            throw new IllegalStateException("Duplicate menu name: " + this.menuName);
+        }
+        MENUS.put(this.menuName, this);
+    }
+
 
     public boolean addItem(ItemStack item, ConfigurationSection config) {
         if (item == null || item.getType() == Material.AIR || config == null) {
@@ -91,15 +138,21 @@ public abstract class MenuHolder implements InventoryHolder {
     public String getMenuName() {
         return menuName;
     }
+    private void fill(boolean fill, List<Integer> slots) {
+        if (!fill) {
+            return;
+        }
 
-    public static int formatSize(int size) {
-        if (size < 9) {
-            return 9;
+        if (slots.isEmpty()) {
+            for (int i = 0; i < inventory.getSize(); i++) {
+                inventory.setItem(i, fillItem);
+            }
+            return;
         }
-        if (size > 54) {
-            return 54;
+
+        for (Integer slot : slots) {
+            inventory.setItem(slot, fillItem);
         }
-        return (size + 8) / 9 * 9;
     }
 
     @Override

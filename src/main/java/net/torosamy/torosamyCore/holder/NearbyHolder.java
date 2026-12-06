@@ -39,7 +39,7 @@ public class NearbyHolder extends PlaceholderExpansion {
         boolean containOp = split.length > 2 && "contain-op".equals(split[3]);
 
         if (player instanceof Player onlinePlayer) {
-            int radius = getRadius(split[1]);
+            int radius = TorosamyCoreAPI.parseInt(split[1]);
             
             if (radius == -1) {
                 return null;
@@ -76,17 +76,6 @@ public class NearbyHolder extends PlaceholderExpansion {
     public String onPlaceholderRequest(Player player, @NotNull String params) {
         return onRequest(player, params);
     }
-    
-    private int getRadius(String param) {
-        if (param == null || param.isEmpty()) {
-            return -1;
-        }
-        
-        try {
-            return Integer.parseInt(param);
-        }catch (NumberFormatException exception) {
-            return -1;
-        }
-    }
+
 
 }
