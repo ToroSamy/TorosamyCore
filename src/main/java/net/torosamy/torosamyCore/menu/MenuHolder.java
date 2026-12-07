@@ -25,6 +25,8 @@ public abstract class MenuHolder implements InventoryHolder {
 
     protected final String menuName;
 
+    protected final String title;
+
     private final Map<Integer, List<String>> rightScripts = new HashMap<>();
 
     private final Map<Integer, List<String>> leftScripts = new HashMap<>();
@@ -41,6 +43,8 @@ public abstract class MenuHolder implements InventoryHolder {
 
     public MenuHolder(String menuName, String title, int size, boolean fill, List<Integer> fillSlots) {
         this.menuName = menuName;
+
+        this.title = title;
 
         size = formatSize(size);
 
@@ -138,6 +142,11 @@ public abstract class MenuHolder implements InventoryHolder {
     public String getMenuName() {
         return menuName;
     }
+
+    public String getTitle() {
+        return title;
+    }
+
     private void fill(boolean fill, List<Integer> slots) {
         if (!fill) {
             return;

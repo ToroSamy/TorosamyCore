@@ -1,9 +1,11 @@
 package net.torosamy.torosamyCore.config;
 
+import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.MemorySection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -38,16 +40,21 @@ public interface IConfigManage {
             String configKey = MessageUtil.fieldToKey(declaredField.getName());
 
             try {
+                // 若字段类型实现了 IConfigManage 则视为嵌套子配置 递归生成
                 if (IConfigManage.class.isAssignableFrom(declaredField.getType())) {
-
                     IConfigManage sonConfig = (IConfigManage) declaredField.get(this);
-                    
+
                     config.set(configKey, sonConfig.generateConfig(config.getConfigurationSection(configKey)));
                     continue;
                 }
 
-
                 Object o = declaredField.get(this);
+
+                if (o instanceof ItemStack itemStack) {
+                    ConfigurationSection itemConfig = TorosamyCoreAPI.getConfig(itemStack);
+                    config.set(configKey, itemConfig);
+                    continue;
+                }
 
                 if (o instanceof MemorySection section) {
                     List<List<Object>> list = (List<List<Object>>) declaredField.get(this);
@@ -69,45 +76,62 @@ public interface IConfigManage {
         return config;
         
     }
-    
+
     default void load(ConfigurationSection config) {
+        // 没有对应节点就什么都不做，保留字段默认值
         if (config == null) {
             return;
         }
-        
+
+        // 同样遍历本类声明的字段
         for (Field declaredField : this.getClass().getDeclaredFields()) {
+            // @SkipLoad 标记的字段不加载
             if (declaredField.isAnnotationPresent(SkipLoad.class)) {
                 continue;
             }
-            // static 跳过
+            // static 字段跳过
             if (Modifier.isStatic(declaredField.getModifiers())) {
                 continue;
             }
-            // final 跳过
+            // final 字段无法赋值，跳过
             if (Modifier.isFinal(declaredField.getModifiers())) {
                 continue;
             }
 
+            // 允许访问 private 字段
             declaredField.setAccessible(true);
-            
             String configKey = MessageUtil.fieldToKey(declaredField.getName());
+
             try {
                 if (IConfigManage.class.isAssignableFrom(declaredField.getType())) {
                     IConfigManage sonConfig = (IConfigManage) declaredField.get(this);
                     ConfigurationSection sonSection = config.getConfigurationSection(configKey);
+                    // 子对象和子节点都存在才递归，否则保留原值
                     if (sonConfig != null && sonSection != null) {
                         sonConfig.load(sonSection);
                     }
                     continue;
                 }
-                
+
+                // ItemStack 对应的节点是 section 若先 config.get 会被当成 MemorySection
+                if (ItemStack.class.isAssignableFrom(declaredField.getType())) {
+                    ConfigurationSection itemSection = config.getConfigurationSection(configKey);
+                    // 节点不存在 → 保留字段默认值
+                    if (itemSection != null) {
+                        ItemStack item = TorosamyCoreAPI.generateItem(itemSection);
+                        declaredField.set(this, item);
+                    }
+                    continue;
+                }
+
+                // 取配置里的值
                 Object o = config.get(configKey);
-                
+
+                // key 不存在时直接跳过，保留字段默认值
                 if (o == null && !config.contains(configKey)) {
                     continue;
                 }
 
-                //List<List<String>>
                 if (o instanceof MemorySection section) {
                     List<Object> list = new ArrayList<>();
                     for (String key : section.getKeys(false)) {
@@ -116,11 +140,12 @@ public interface IConfigManage {
                     declaredField.set(this, list);
                     continue;
                 }
-                
+
+                // 普通字段：把读到的值赋回字段
                 declaredField.set(this, o);
 
             } catch (IllegalAccessException exception) {
-                 exception.printStackTrace();
+                exception.printStackTrace();
             }
         }
     }

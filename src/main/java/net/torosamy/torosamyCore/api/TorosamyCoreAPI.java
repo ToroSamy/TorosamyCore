@@ -16,6 +16,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.*;
@@ -227,19 +228,22 @@ public class TorosamyCoreAPI {
         return !meta.getItemFlags().isEmpty();
     }
 
+    @NotNull
     public static String getDisplayName(ItemStack itemStack) {
         return DisplayName.getInstance().getValue(itemStack);
     }
 
-
+    @NotNull
     public static ConfigurationSection getConfig(ItemStack itemStack) {
         return ItemGenerator.getConfig(itemStack);
     }
 
+    @NotNull
     public static ItemStack generateItem(ConfigurationSection config) {
         return generateItem(config, null);
     }
 
+    @NotNull
     public static ItemStack generateItem(ConfigurationSection config, Player player) {
         return ItemGenerator.generateItem(config, player);
     }
