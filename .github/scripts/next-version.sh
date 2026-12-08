@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# 计算本次 push 应该发布的版本号。
+#
+# 规则：
+#   1. HEAD 提交标题为 `release: X.Y.Z` 时直接使用该版本（人工兜底）。
+#   2. 仓库还没有 v* tag 时，使用 pom.xml 的 <revision> 默认值（默认 1.0.0）。
+#   3. pom.xml 的 <revision> 默认值高于最新 v* tag 时以它为准
+#      （用于仓库代码领先于历史 tag 的情况，例如首次接入自动发版）。
+#   4. 否则比较最近一个 v* tag 到 HEAD 的提交：
+#        - 出现 BREAKING CHANGE 或 `type!:` -> major
+#        - 出现 `feat:` -> minor
+#        - 其余（含无法识别的标题）-> patch
+#   5. 算出的 tag 已存在但指向别的提交时，继续递增 patch 直到可用；
+#      若 tag 已存在且正好指向 HEAD，说明本次 push 没有新内容，跳过发布。
+#
+# 输出（写入 $GITHUB_OUTPUT，本地运行时打印到标准输出）：
+#   version      本次发布版本（不带 v 前缀）
+#   previous_tag 最近一个已发布 tag，用于生成 Release 说明
+#   skip         true 表示无需发布
+set -euo pipefail
+
+emit() {
+  if [ -n "${GITHUB_OUTPUT:-}" ]; then
+    echo "$1=$2" >>"$GITHUB_OUTPUT"
+  else
+    echo "$1=$2"
+  fi
+}
+
+version_gt() {
+  [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n1)" = "$1" ]
+}
+
+latest_tag() {
+  git tag --list 'v*' | sed 's/^v//' | sort -V | tail -n1
+}
+
+bump() {
+  local major minor patch
+  IFS=. read -r major minor patch <<<"$1"
+  case "$2" in
+    major) echo "$((major + 1)).0.0" ;;
+    minor) echo "$major.$((minor + 1)).0" ;;
+    patch) echo "$major.$minor.$((patch + 1))" ;;
+  esac
+}
+
+pinned_version() {
+  git log -1 --format=%s |
+    grep -oiE '^release: *v?[0-9]+\.[0-9]+\.[0-9]+' |
+    grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true
+}
+
+# pom.xml 里 <revision> 的默认值（去掉 -SNAPSHOT），用于仓库版本领先于历史 tag 的情况
+pom_base_version() {
+  local raw major minor patch
+  raw=$(sed -n 's:.*<revision>\(.*\)</revision>.*:\1:p' pom.xml 2>/dev/null | head -n1 | sed 's/-SNAPSHOT$//')
+  [ -z "$raw" ] && return 0
+  IFS=. read -r major minor patch <<<"$raw"
+  echo "$major.${minor:-0}.${patch:-0}"
+}
+
+bump_kind() {
+  local range=$1 body
+  body=$(git log --format=%B "$range")
+  if grep -qE 'BREAKING[ -]CHANGE|^[a-zA-Z]+(\([^)]+\))?!:' <<<"$body"; then
+    echo major
+  elif git log --format=%s "$range" | grep -qE '^feat(\([^)]+\))?!?: '; then
+    echo minor
+  else
+    echo patch
+  fi
+}
+
+head_sha=$(git rev-parse HEAD)
+previous=$(latest_tag || true)
+pom_base=$(pom_base_version)
+skip=false
+
+if version=$(pinned_version) && [ -n "$version" ]; then
+  reason="HEAD 提交声明 release: $version"
+elif [ -z "$previous" ]; then
+  version=${pom_base:-1.0.0}
+  reason="仓库首次发布"
+elif [ -n "$pom_base" ] && version_gt "$pom_base" "$previous"; then
+  version=$pom_base
+  reason="pom 默认版本 $pom_base 领先于最新 tag $previous"
+else
+  kind=$(bump_kind "v$previous..HEAD")
+  version=$(bump "$previous" "$kind")
+  reason="$previous -> $kind"
+fi
+
+for _ in $(seq 1 50); do
+  if ! git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+    break
+  fi
+  if [ "$(git rev-list -n1 "v$version")" = "$head_sha" ]; then
+    skip=true
+    break
+  fi
+  version=$(bump "$version" patch)
+done
+
+if [ "$skip" = false ] && [ -n "$previous" ] && ! version_gt "$version" "$previous"; then
+  echo "计算出的版本 $version 不高于已发布版本 $previous" >&2
+  exit 1
+fi
+
+echo "version $version（$reason），跳过发布：$skip" >&2
+
+emit version "$version"
+emit previous_tag "${previous:-}"
+emit skip "$skip"

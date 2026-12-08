@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      # 两个仓库检出到工作区子目录并保持并列，
+      # 这样 pom 里的 <relativePath>../torosamy-maven-parent/pom.xml</relativePath> 在本地与 CI 都成立。
+      - name: Checkout TorosamyCore
+        uses: actions/checkout@v4
+        with:
+          path: TorosamyCore
+          fetch-depth: 0
+
+      - name: Checkout parent POM
+        uses: actions/checkout@v4
+        with:
+          repository: ToroSamy/torosamy-maven-parent
+          path: torosamy-maven-parent
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: TorosamyCore/pom.xml
+
+      - name: Compute version
+        id: version
+        working-directory: TorosamyCore
+        run: bash .github/scripts/next-version.sh
+
+      - name: Build
+        if: steps.version.outputs.skip != 'true'
+        run: mvn -B -ntp -f TorosamyCore/pom.xml -Drevision=${{ steps.version.outputs.version }} clean package
+
+      - name: Publish release
+        if: steps.version.outputs.skip != 'true'
+        working-directory: TorosamyCore
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PREVIOUS_TAG: ${{ steps.version.outputs.previous_tag }}
+        run: |
+          jar="target/TorosamyCore-${VERSION}.jar"
+          if [ ! -f "$jar" ]; then
+            echo "::error::找不到构建产物 $jar"
+            ls -l target
+            exit 1
+          fi
+          args=(--title "v${VERSION}" --generate-notes --target "$GITHUB_SHA")
+          if [ -n "$PREVIOUS_TAG" ]; then
+            args+=(--notes-start-tag "v${PREVIOUS_TAG}")
+          fi
+          gh release create "v${VERSION}" "$jar" "${args[@]}"
