@@ -52,11 +52,35 @@ pinned_version() {
     grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true
 }
 
-# pom.xml 里 <revision> 的默认值（去掉 -SNAPSHOT），用于仓库版本领先于历史 tag 的情况
+# pom.xml 里 <revision> 的默认值（去掉 -SNAPSHOT），用于仓库版本领先于历史 tag 的情况。
+# <revision> 也可以写成 ${ArtifactId.version} 这类间接引用，此时到父 POM 里取该属性的值。
 pom_base_version() {
-  local raw major minor patch
-  raw=$(sed -n 's:.*<revision>\(.*\)</revision>.*:\1:p' pom.xml 2>/dev/null | head -n1 | sed 's/-SNAPSHOT$//')
-  [ -z "$raw" ] && return 0
+  local name=${PLUGIN:-$(basename "$PWD")}
+  local escaped=${name//./\\.}
+  local raw major minor patch parent_pom=""
+
+  raw=$(sed -n 's:.*<revision>\(.*\)</revision>.*:\1:p' pom.xml 2>/dev/null | head -n1)
+  case "$raw" in
+    *'${'*) raw="" ;;
+  esac
+
+  if [ -z "$raw" ]; then
+    for candidate in "${PARENT_DIR:-torosamy-maven-parent}/pom.xml" \
+                     "../${PARENT_DIR:-torosamy-maven-parent}/pom.xml"; do
+      if [ -f "$candidate" ]; then
+        parent_pom=$candidate
+        break
+      fi
+    done
+    [ -z "$parent_pom" ] && return 0
+    raw=$(sed -n "s:.*<${escaped}\.version>\(.*\)</${escaped}\.version>.*:\1:p" "$parent_pom" 2>/dev/null | head -n1)
+  fi
+
+  raw=${raw%-SNAPSHOT}
+  case "$raw" in
+    '' | *[!0-9.]*) return 0 ;;
+  esac
+
   IFS=. read -r major minor patch <<<"$raw"
   echo "$major.${minor:-0}.${patch:-0}"
 }

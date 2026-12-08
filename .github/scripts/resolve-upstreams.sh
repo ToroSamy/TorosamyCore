@@ -86,6 +86,12 @@ resolve() {
   fi
   RESOLVED[$artifact]=$version
 
+  # 把 <revision> 写成本次构建的版本，保证安装到本地仓库的 pom 与实际产物版本一致，
+  # 下游按 tag 版本解析时才不会看到 SNAPSHOT。
+  if grep -q '<revision>' "$dir/pom.xml"; then
+    sed -i "s:<revision>[^<]*</revision>:<revision>${version}</revision>:" "$dir/pom.xml"
+  fi
+
   local overrides=()
   for dep in $(discover_deps "$dir/pom.xml"); do
     overrides+=("-D${dep}.version=${RESOLVED[$dep]}")
