@@ -2,6 +2,7 @@
 # 计算本次 push 应该发布的版本号。
 #
 # 规则：
+#   0. 环境变量 FORCE_VERSION 有值时直接使用（用于重发指定版本，要求该 tag 已被删除）。
 #   1. HEAD 提交标题为 `release: X.Y.Z` 时直接使用该版本（人工兜底）。
 #   2. 仓库还没有 v* tag 时，使用 pom.xml 的 <revision> 默认值（默认 1.0.0）。
 #   3. pom.xml 的 <revision> 默认值高于最新 v* tag 时以它为准
@@ -75,9 +76,17 @@ bump_kind() {
 head_sha=$(git rev-parse HEAD)
 previous=$(latest_tag || true)
 pom_base=$(pom_base_version)
+forced=${FORCE_VERSION:-}
 skip=false
 
-if version=$(pinned_version) && [ -n "$version" ]; then
+if [ -n "$forced" ]; then
+  if git rev-parse -q --verify "refs/tags/v$forced" >/dev/null; then
+    echo "::error::tag v$forced 已存在；若要重发同一版本，请先在 GitHub 上删除该 Release 与 tag" >&2
+    exit 1
+  fi
+  version=$forced
+  reason="工作流手动指定"
+elif version=$(pinned_version) && [ -n "$version" ]; then
   reason="HEAD 提交声明 release: $version"
 elif [ -z "$previous" ]; then
   version=${pom_base:-1.0.0}
@@ -102,9 +111,14 @@ for _ in $(seq 1 50); do
   version=$(bump "$version" patch)
 done
 
-if [ "$skip" = false ] && [ -n "$previous" ] && ! version_gt "$version" "$previous"; then
+if [ "$skip" = false ] && [ -z "$forced" ] && [ -n "$previous" ] && ! version_gt "$version" "$previous"; then
   echo "计算出的版本 $version 不高于已发布版本 $previous" >&2
   exit 1
+fi
+
+# 手动重发旧版本时，用更新的 tag 作为 Release 说明起点没有意义
+if [ -n "$forced" ] && [ -n "$previous" ] && ! version_gt "$version" "$previous"; then
+  previous=""
 fi
 
 echo "version $version（$reason），跳过发布：$skip" >&2
