@@ -2,10 +2,14 @@ package net.torosamy.torosamyCore.config;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
+import org.jspecify.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.jar.JarEntry;
@@ -83,6 +87,20 @@ public class ConfigFile {
             config.save(getFile());
         } catch (IOException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    // 读取插件 jar 内打包的默认配置文件，作为用户配置文件缺失项的兜底值
+    @Nullable
+    public YamlConfiguration getDefaultConfig() {
+        try (InputStream stream = plugin.getResource(getResourceName())) {
+            if (stream == null) {
+                return null;
+            }
+
+            return YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+        } catch (IOException exception) {
+            return null;
         }
     }
 
