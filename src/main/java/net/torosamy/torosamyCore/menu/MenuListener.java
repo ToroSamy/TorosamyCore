@@ -5,6 +5,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 
 public class MenuListener implements Listener {
@@ -32,5 +33,16 @@ public class MenuListener implements Listener {
 
         menuHolder.handleClick(event, player);
     }
+    @EventHandler
+    public void close(InventoryCloseEvent event) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof MenuHolder holder)) {
+            return;
+        }
 
+        if (!(event.getPlayer() instanceof Player player)) {
+            return;
+        }
+
+        holder.handleCloseGUI(event, player);
+    }
 }

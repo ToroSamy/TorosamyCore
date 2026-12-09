@@ -24,7 +24,7 @@ public class CommandManager {
 
     public void registerExceptionHandlers() {
         this.manager.exceptionController().registerHandler(InvalidSyntaxException.class, context -> {
-            String correctCommand = context.exception().correctSyntax().replaceAll("\\|", "*");
+            String correctCommand = context.exception().correctSyntax().replace("\\|", "*");
             
             String message = MessageUtil.format(ConfigUtil.MAIN_CONFIG.correctCommand).replace("{command}", correctCommand);
             

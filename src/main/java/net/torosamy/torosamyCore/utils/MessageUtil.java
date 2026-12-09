@@ -42,7 +42,7 @@ public abstract class MessageUtil {
             message = PlaceholderAPI.setPlaceholders(player, message);
         }
         
-        return LEGACY_COMPONENT_SERIALIZER.deserialize(message.replaceAll("&", "§"));
+        return LEGACY_COMPONENT_SERIALIZER.deserialize(message.replace("&", "§"));
     }
     
     public static Component component(List<Component> components) {
@@ -65,28 +65,28 @@ public abstract class MessageUtil {
         message = message.replace("&", "§");
         
         return message
-                .replaceAll("§0", "<black>")
-                .replaceAll("§1", "<dark_blue>")
-                .replaceAll("§2", "<dark_green>")
-                .replaceAll("§3", "<dark_aqua>")
-                .replaceAll("§4", "<dark_red>")
-                .replaceAll("§5", "<dark_purple>")
-                .replaceAll("§6", "<gold>")
-                .replaceAll("§7", "<gray>")
-                .replaceAll("§8", "<dark_gray>")
-                .replaceAll("§9", "<blue>")
-                .replaceAll("§a", "<green>")
-                .replaceAll("§b", "<aqua>")
-                .replaceAll("§c", "<red>")
-                .replaceAll("§d", "<light_purple>")
-                .replaceAll("§e", "<yellow>")
-                .replaceAll("§f", "<white>")
-                .replaceAll("§k", "<obfuscated>")
-                .replaceAll("§l", "<b>")
-                .replaceAll("§m", "<strikethrough>")
-                .replaceAll("§n", "<u>")
-                .replaceAll("§o", "<i>")
-                .replaceAll("§r", "<reset>");
+                .replace("§0", "<black>")
+                .replace("§1", "<dark_blue>")
+                .replace("§2", "<dark_green>")
+                .replace("§3", "<dark_aqua>")
+                .replace("§4", "<dark_red>")
+                .replace("§5", "<dark_purple>")
+                .replace("§6", "<gold>")
+                .replace("§7", "<gray>")
+                .replace("§8", "<dark_gray>")
+                .replace("§9", "<blue>")
+                .replace("§a", "<green>")
+                .replace("§b", "<aqua>")
+                .replace("§c", "<red>")
+                .replace("§d", "<light_purple>")
+                .replace("§e", "<yellow>")
+                .replace("§f", "<white>")
+                .replace("§k", "<obfuscated>")
+                .replace("§l", "<b>")
+                .replace("§m", "<strikethrough>")
+                .replace("§n", "<u>")
+                .replace("§o", "<i>")
+                .replace("§r", "<reset>");
     }
     
     public static Component component(Player player, String message) {

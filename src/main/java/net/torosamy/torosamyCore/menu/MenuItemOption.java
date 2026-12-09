@@ -1,6 +1,7 @@
 package net.torosamy.torosamyCore.menu;
 
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -42,6 +43,24 @@ public class MenuItemOption {
                 holder.put(holderKey, value);
             }
         }
+    }
+
+    public ConfigurationSection getConfig() {
+        YamlConfiguration config = new YamlConfiguration();
+
+        config.set("slot", slot);
+        config.set("leftScript", leftScript);
+        config.set("rightScript", rightScript);
+        if (!denyScript.isEmpty()) {
+            ConfigurationSection deny = config.createSection("denyScript");
+            denyScript.forEach(deny::set);
+        }
+        if (!holder.isEmpty()) {
+            ConfigurationSection holderSection = config.createSection("holder");
+            holder.forEach(holderSection::set);
+        }
+
+        return config;
     }
 
     public List<String> getLeftScript() {

@@ -36,14 +36,14 @@ class TorosamyCore : JavaPlugin() {
         HAND_ITEM_HOLDER.register()
         RequestManager.getInstance().runTaskTimer(this, 0L, 20L);
         
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&a插件 &eTorosamyCore &a成功开启喵~"))
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&a作者 &eTorosamy|yweiyang"))
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&a插件 &eTorosamyCore &a成功开启喵~"))
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&a作者 &eTorosamy|yweiyang"))
     }
 
     override fun onDisable() {
         ConfigUtil.saveConfig()
 
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&c插件 &eTorosamyCore &c成功关闭喵~"))
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&c作者 &eTorosamy|yweiyang"))
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&c插件 &eTorosamyCore &c成功关闭喵~"))
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&c作者 &eTorosamy|yweiyang"))
     }
 }

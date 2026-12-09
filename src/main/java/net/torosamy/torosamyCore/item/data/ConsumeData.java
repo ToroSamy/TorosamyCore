@@ -44,7 +44,7 @@ public class ConsumeData implements DataManager{
         }
 
         if (soundKey != null) {
-            soundKey = soundKey.replaceAll("_", ".");
+            soundKey = soundKey.replace("_", ".");
             builder.sound(NamespacedKey.minecraft(soundKey));
         }
 

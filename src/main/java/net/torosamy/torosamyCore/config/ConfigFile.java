@@ -4,6 +4,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 
 import java.io.File;
+import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
@@ -75,6 +76,14 @@ public class ConfigFile {
         }
 
         return saveResource(getResourceName());
+    }
+
+    public void save(YamlConfiguration config) {
+        try {
+            config.save(getFile());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public String getResourceName() {

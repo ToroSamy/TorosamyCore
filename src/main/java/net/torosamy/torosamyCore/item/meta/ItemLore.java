@@ -63,7 +63,7 @@ public class ItemLore implements MetaManager {
 
         List<String> result = new ArrayList<>();
 
-        lore.forEach(it-> result.add(it.replaceAll("§", "&")));
+        lore.forEach(it-> result.add(it.replace("§", "&")));
 
         return result;
     }

@@ -1,7 +1,9 @@
 package net.torosamy.torosamyCore.config;
 
 import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
+import net.torosamy.torosamyCore.menu.MenuItemOption;
 import net.torosamy.torosamyCore.utils.MessageUtil;
+import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.MemorySection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -49,10 +51,25 @@ public interface IConfigManage {
                 }
 
                 Object o = declaredField.get(this);
+                if (o == null) {
+                    continue;
+                }
 
                 if (o instanceof ItemStack itemStack) {
                     ConfigurationSection itemConfig = TorosamyCoreAPI.getConfig(itemStack);
                     config.set(configKey, itemConfig);
+                    continue;
+                }
+
+                if (o instanceof Location location) {
+                    ConfigurationSection locationConfig = TorosamyCoreAPI.getConfig(location);
+                    config.set(configKey, locationConfig);
+                    continue;
+                }
+
+                if (o instanceof MenuItemOption menuItemOption) {
+                    ConfigurationSection optionConfig = menuItemOption.getConfig();
+                    config.set(configKey, optionConfig);
                     continue;
                 }
 
@@ -113,13 +130,30 @@ public interface IConfigManage {
                     continue;
                 }
 
-                // ItemStack 对应的节点是 section 若先 config.get 会被当成 MemorySection
                 if (ItemStack.class.isAssignableFrom(declaredField.getType())) {
                     ConfigurationSection itemSection = config.getConfigurationSection(configKey);
-                    // 节点不存在 → 保留字段默认值
                     if (itemSection != null) {
                         ItemStack item = TorosamyCoreAPI.generateItem(itemSection);
                         declaredField.set(this, item);
+                    }
+                    continue;
+                }
+
+                if (Location.class.isAssignableFrom(declaredField.getType())) {
+                    ConfigurationSection section = config.getConfigurationSection(configKey);
+                    Location location = TorosamyCoreAPI.getLocation(section);
+                    if (location == null) {
+                        continue;
+                    }
+                    declaredField.set(this, location);
+                    continue;
+                }
+
+                if (MenuItemOption.class.isAssignableFrom(declaredField.getType())) {
+                    ConfigurationSection menuItemOptionSection = config.getConfigurationSection(configKey);
+                    if (menuItemOptionSection != null) {
+                        MenuItemOption option = new MenuItemOption(menuItemOptionSection);
+                        declaredField.set(this, option);
                     }
                     continue;
                 }

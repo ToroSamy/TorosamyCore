@@ -9,10 +9,11 @@ import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.*;
 
@@ -35,7 +36,9 @@ public abstract class MenuHolder implements InventoryHolder {
 
     private final Map<Integer, Map<String, String>> holder = new HashMap<>();
 
-    protected abstract void handleClick(InventoryClickEvent event, Player player);
+    protected abstract void handleClick(@NonNull InventoryClickEvent event, @NonNull Player player);
+
+    protected abstract void handleCloseGUI(@NonNull InventoryCloseEvent event, @NonNull Player player);
 
     public MenuHolder(String menuName, String title, int size, boolean fill) {
         this(menuName, title, size, fill, List.of());
@@ -165,7 +168,7 @@ public abstract class MenuHolder implements InventoryHolder {
     }
 
     @Override
-    public @NotNull Inventory getInventory() {
+    public @NonNull Inventory getInventory() {
         return this.inventory;
     }
 }

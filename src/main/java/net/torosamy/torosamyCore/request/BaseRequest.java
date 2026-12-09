@@ -45,6 +45,10 @@ public abstract class BaseRequest {
     public abstract void onManualCancel();
     
     public abstract void onDeny();
+
+    public abstract void onSendFailedByRepeat();
+
+    public abstract void onSendFailedByReceiverSent();
     
     public Player getReceiver() {
         return receiver;

@@ -33,7 +33,12 @@ public class RequestManager extends BukkitRunnable {
     public boolean clearByName(String username) {
         return requests.entrySet().removeIf(it-> it.getValue().isMember(username));
     }
-    
+
+    public <T extends BaseRequest> void clearRequest(Class<T> type) {
+        Objects.requireNonNull(type, "type");
+        requests.entrySet().removeIf(entry -> type.isInstance(entry.getValue()));
+    }
+
     public boolean clearByName(String username, Class<? extends BaseRequest> clazz) {
         return requests.entrySet().removeIf(it-> 
                 it.getValue().isMember(username) && it.getValue().getFullClassName().equals(clazz.getName())
@@ -56,12 +61,25 @@ public class RequestManager extends BukkitRunnable {
         return instance;
     }
 
-    public boolean sendRequest(BaseRequest newRequest) {
-        return sendRequest(newRequest, false);
+    public <T extends BaseRequest> boolean sendRequest(BaseRequest newRequest, Class<T> type) {
+        return sendRequest(newRequest, type, false);
     }
     
-    public boolean sendRequest(BaseRequest newRequest, boolean forceSend) {
+    public <T extends BaseRequest> boolean sendRequest(BaseRequest newRequest, Class<T> type, boolean forceSend) {
         String newKey = newRequest.getKey();
+
+        Objects.requireNonNull(type, "type");
+
+        for (BaseRequest request : requests.values()) {
+            if (request.sender.getName().equals(newRequest.receiver.getName()) &&
+                request.receiver.getName().equals(newRequest.sender.getName()) &&
+                type.isInstance(request)) {
+                newRequest.onSendFailedByReceiverSent();
+                return false;
+            }
+        }
+
+
         BaseRequest oldRequest = requests.get(newKey);
         
         if (oldRequest == null) {
@@ -70,11 +88,13 @@ public class RequestManager extends BukkitRunnable {
             return true;
         }
 
+        // 同一个玩家向新的玩家发送请求
         if (!oldRequest.isReceiver(newRequest.receiver.getName())) {
-            requests.put(newKey, newRequest);
-            return true;
+            newRequest.onSendFailedByRepeat();
+            return false;
         }
 
+        // 还是向原来的玩家发送请求
         newRequest.onTryToSendSame();
         
         if (!forceSend) {
@@ -82,6 +102,7 @@ public class RequestManager extends BukkitRunnable {
         }
         
         requests.put(newKey, newRequest);
+        newRequest.onSend();
         return false;
     }
 

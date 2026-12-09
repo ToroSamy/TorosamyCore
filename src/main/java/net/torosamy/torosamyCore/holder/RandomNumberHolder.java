@@ -5,27 +5,27 @@ import net.torosamy.torosamyCore.TorosamyCore;
 import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public class RandomNumberHolder extends PlaceholderExpansion {
     @Override
-    public @NotNull String getIdentifier() {
+    public @NonNull String getIdentifier() {
         return "randomnumber";
     }
 
     @Override
-    public @NotNull String getAuthor() {
+    public @NonNull String getAuthor() {
         return "Torosamy";
     }
 
     @Override
-    public @NotNull String getVersion() {
+    public @NonNull String getVersion() {
         return TorosamyCore.plugin.getDescription().getVersion();
     }
 
     @Override
-    public @Nullable String onRequest(OfflinePlayer player, @NotNull String params) {
+    public @Nullable String onRequest(OfflinePlayer player, @NonNull String params) {
         String[] split = params.split("_");
         
         if (split.length == 1) {
@@ -51,7 +51,7 @@ public class RandomNumberHolder extends PlaceholderExpansion {
     }
 
     @Override
-    public String onPlaceholderRequest(Player player, @NotNull String identifier) {
+    public String onPlaceholderRequest(Player player, @NonNull String identifier) {
         return onRequest(player, identifier);
     }
 

@@ -16,7 +16,8 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.io.File;
 import java.util.*;
@@ -26,7 +27,7 @@ public class TorosamyCoreAPI {
     
     public static final Sound DEFAULT_SOUND = Sound.ENTITY_CAT_AMBIENT;
     
-    public static String saveString(ConfigurationSection config) {
+    public static String saveString(@NonNull ConfigurationSection config) {
         YamlConfiguration result = new YamlConfiguration();
 
         config.getValues(true).forEach(result::set);
@@ -42,6 +43,8 @@ public class TorosamyCoreAPI {
 
         handle.connection.send(packet);
     }
+
+    @NonNull
     public static Sound getSound(String name) {
         NamespacedKey key = NamespacedKey.minecraft(
                 name.toLowerCase().replace("_", ".")
@@ -106,7 +109,8 @@ public class TorosamyCoreAPI {
             return -1;
         }
     }
-    
+
+    @Nullable
     public static Entity getNearbyEntity(Player player, Integer radius, boolean nearest, boolean needPlayer, boolean containOp) {
         List<Entity> entities = player.getNearbyEntities(radius, radius, radius);
 
@@ -169,11 +173,16 @@ public class TorosamyCoreAPI {
 
         File directory = new File(plugin.getDataFolder(), folderName);
 
-        if (!directory.exists()) {
-            directory.mkdirs();
+        if (!directory.exists() && !directory.mkdirs()) {
+            return result;
         }
 
-        for (File file : directory.listFiles()) {
+        File[] files = directory.listFiles();
+        if (files == null) {
+            return result;
+        }
+
+        for (File file : files) {
             String fileName = file.getName();
             if (file.isDirectory()) {
                 List<String> sonPath = new ArrayList<>(path);
@@ -228,23 +237,67 @@ public class TorosamyCoreAPI {
         return !meta.getItemFlags().isEmpty();
     }
 
-    @NotNull
+    @NonNull
     public static String getDisplayName(ItemStack itemStack) {
         return DisplayName.getInstance().getValue(itemStack);
     }
 
-    @NotNull
+    @NonNull
     public static ConfigurationSection getConfig(ItemStack itemStack) {
         return ItemGenerator.getConfig(itemStack);
     }
 
-    @NotNull
+    @NonNull
     public static ItemStack generateItem(ConfigurationSection config) {
         return generateItem(config, null);
     }
 
-    @NotNull
+    @NonNull
     public static ItemStack generateItem(ConfigurationSection config, Player player) {
         return ItemGenerator.generateItem(config, player);
+    }
+
+    @NonNull
+    public static ConfigurationSection getConfig(Location location) {
+        YamlConfiguration config = new YamlConfiguration();
+        if (location == null) {
+            return config;
+        }
+
+        config.set("x", location.getX());
+        config.set("y", location.getY());
+        config.set("z", location.getZ());
+        config.set("yaw", location.getYaw());
+        config.set("pitch", location.getPitch());
+
+        String worldName = location.isWorldLoaded() ? location.getWorld().getName() : null;
+        config.set("world", worldName);
+
+        return config;
+    }
+
+    @Nullable
+    public static Location getLocation(ConfigurationSection config) {
+        if (config == null) {
+            return null;
+        }
+
+        String worldName = config.getString("world");
+        if (worldName == null) {
+            return null;
+        }
+
+        World world = Bukkit.getWorld(worldName);
+        if (world == null) {
+            return null;
+        }
+
+        double x = config.getDouble("x", 0.0);
+        double y = config.getDouble("y", 0.0);
+        double z = config.getDouble("z", 0.0);
+        float yaw = (float) config.getDouble("yaw", 0.0);
+        float pitch = (float) config.getDouble("pitch", 0.0);
+
+        return new Location(world, x, y, z, yaw, pitch);
     }
 }
