@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,12 +24,16 @@ public class ItemFlagList implements MetaManager {
     }
     
     @Override
-    public void setMeta(Player player, ItemMeta meta, ConfigurationSection config) {
+    public void setMeta(@NonNull Player player, @NonNull ItemMeta meta, @NonNull ConfigurationSection config) {
         if (meta == null) {
             return;
         }
         
-        for (String it : config.getStringList(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.itemFlagList)) {
+        applyItemFlags(meta, config.getStringList(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.itemFlagList));
+    }
+
+    private void applyItemFlags(@NonNull ItemMeta meta, @NonNull List<String> itemFlagList) {
+        for (String it : itemFlagList) {
             ItemFlag itemFlag = ItemFlag.valueOf(it.toUpperCase());
             
             meta.addItemFlags(itemFlag);
@@ -40,7 +45,7 @@ public class ItemFlagList implements MetaManager {
     }
 
     @Override
-    public void setConfig(ItemStack item, ConfigurationSection config) {
+    public void setConfig(@NonNull ItemStack item, @NonNull ConfigurationSection config) {
         List<String> itemFlags = getValue(item);
         
         if (itemFlags.isEmpty()) {
@@ -52,6 +57,17 @@ public class ItemFlagList implements MetaManager {
         config.set(label, itemFlags);
     }
     
+    public void setValue(@NonNull ItemStack item, @NonNull List<String> itemFlagList) {
+        ItemMeta meta = item.getItemMeta();
+
+        if (meta == null) {
+            return;
+        }
+
+        applyItemFlags(meta, itemFlagList);
+        item.setItemMeta(meta);
+    }
+
     public List<String> getValue(ItemStack item) {
         if (!item.hasItemMeta()) {
             return List.of();

@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.tag.DamageTypeTags;
+import org.jspecify.annotations.NonNull;
 
 public class FireResistantData implements MetaManager {
     private static final FireResistantData instance = new FireResistantData();
@@ -19,11 +20,7 @@ public class FireResistantData implements MetaManager {
     }
 
     @Override
-    public void setMeta(Player player, ItemMeta meta, ConfigurationSection config) {
-        if (meta == null) {
-            return;
-        }
-        
+    public void setMeta(@NonNull Player player, @NonNull ItemMeta meta, @NonNull ConfigurationSection config) {
         String label = ConfigUtil.MAIN_CONFIG.itemAttributeKeys.fireResistant;
         
         if (config.getBoolean(label, true)) {
@@ -32,10 +29,21 @@ public class FireResistantData implements MetaManager {
     }
 
     @Override
-    public void setConfig(ItemStack item, ConfigurationSection config) {
+    public void setConfig(@NonNull ItemStack item, @NonNull ConfigurationSection config) {
         String label = ConfigUtil.MAIN_CONFIG.itemAttributeKeys.fireResistant;
 
         config.set(label, getValue(item));
+    }
+
+    public void setValue(@NonNull ItemStack item, boolean fireResistant) {
+        ItemMeta meta = item.getItemMeta();
+
+        if (meta == null) {
+            return;
+        }
+
+        meta.setDamageResistant(fireResistant ? DamageTypeTags.IS_FIRE : null);
+        item.setItemMeta(meta);
     }
 
     public boolean getValue(ItemStack item) {

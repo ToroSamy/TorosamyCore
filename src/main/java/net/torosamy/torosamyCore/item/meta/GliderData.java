@@ -5,6 +5,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.jspecify.annotations.NonNull;
 
 public class GliderData implements MetaManager {
     private static final GliderData instance = new GliderData();
@@ -18,7 +19,7 @@ public class GliderData implements MetaManager {
     }
 
     @Override
-    public void setMeta(Player player, ItemMeta meta, ConfigurationSection config) {
+    public void setMeta(@NonNull Player player, @NonNull ItemMeta meta, @NonNull ConfigurationSection config) {
         if (meta == null) {
             return;
         }
@@ -29,10 +30,21 @@ public class GliderData implements MetaManager {
     }
 
     @Override
-    public void setConfig(ItemStack item, ConfigurationSection config) {
+    public void setConfig(@NonNull ItemStack item, @NonNull ConfigurationSection config) {
         String label = ConfigUtil.MAIN_CONFIG.itemAttributeKeys.glider;
 
         config.set(label, getValue(item));
+    }
+
+    public void setValue(@NonNull ItemStack item, boolean glider) {
+        ItemMeta meta = item.getItemMeta();
+
+        if (meta == null) {
+            return;
+        }
+
+        meta.setGlider(glider);
+        item.setItemMeta(meta);
     }
 
     public boolean getValue(ItemStack item) {

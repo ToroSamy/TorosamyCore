@@ -9,6 +9,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
+import org.jspecify.annotations.NonNull;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -22,12 +23,9 @@ public class TeleportTask extends BukkitRunnable {
     private final Location startLocation;
     private int countdown;
 
-    public static boolean startTask(int cooldown, Player player, Location targetLocation) {
-        if (player == null) {
-            return false;
-        }
-
+    public static boolean startTask(int cooldown, @NonNull Player player, Location targetLocation) {
         if (targetLocation == null || !targetLocation.isWorldLoaded()) {
+            player.sendMessage(MessageUtil.component(ConfigUtil.MAIN_CONFIG.teleportTaskUnsafe));
             return false;
         }
 

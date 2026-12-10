@@ -6,6 +6,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +23,7 @@ public class ItemLore implements MetaManager {
     }
     
     @Override
-    public void setMeta(Player player, ItemMeta meta, ConfigurationSection config) {
+    public void setMeta(@NonNull Player player, @NonNull ItemMeta meta, @NonNull ConfigurationSection config) {
         if (meta == null) {
             return;
         }
@@ -40,7 +41,7 @@ public class ItemLore implements MetaManager {
     }
 
     @Override
-    public void setConfig(ItemStack item, ConfigurationSection config) {
+    public void setConfig(@NonNull ItemStack item, @NonNull ConfigurationSection config) {
         List<String> value = getValue(item);
         
         if (value.isEmpty()) {
@@ -50,6 +51,21 @@ public class ItemLore implements MetaManager {
         config.set(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.lore, value);
     }
     
+    public void setValue(@NonNull ItemStack item, @NonNull List<String> lore) {
+        ItemMeta meta = item.getItemMeta();
+
+        if (meta == null) {
+            return;
+        }
+
+        List<String> lines = new ArrayList<>();
+
+        lore.forEach(it -> lines.add(MessageUtil.format(it)));
+
+        meta.setLore(lines);
+        item.setItemMeta(meta);
+    }
+
     public List<String> getValue(ItemStack item) {
         if (!item.hasItemMeta()) {
             return List.of();

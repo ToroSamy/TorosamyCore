@@ -2,9 +2,10 @@ package net.torosamy.torosamyCore.item.data;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
+import org.jspecify.annotations.NonNull;
 
 public interface DataManager {
-    public void setItem(ItemStack item, ConfigurationSection config);
+    void setItem(@NonNull ItemStack item, @NonNull ConfigurationSection config);
 
-    public void setConfig(ItemStack item, ConfigurationSection config);
+    void setConfig(@NonNull ItemStack item, @NonNull ConfigurationSection config);
 }

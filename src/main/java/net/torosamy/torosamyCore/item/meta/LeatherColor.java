@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.jspecify.annotations.NonNull;
 
 public class LeatherColor implements MetaManager {
     private static final LeatherColor instance = new LeatherColor();
@@ -21,7 +22,7 @@ public class LeatherColor implements MetaManager {
 
     
     @Override
-    public void setMeta(Player player, ItemMeta meta, ConfigurationSection config) {
+    public void setMeta(@NonNull Player player, @NonNull ItemMeta meta, @NonNull ConfigurationSection config) {
         if (meta == null) {
             return;
         }
@@ -36,7 +37,7 @@ public class LeatherColor implements MetaManager {
     }
 
     @Override
-    public void setConfig(ItemStack item, ConfigurationSection config) {
+    public void setConfig(@NonNull ItemStack item, @NonNull ConfigurationSection config) {
         String value = getValue(item);
         
         if (value == null) {
@@ -46,6 +47,17 @@ public class LeatherColor implements MetaManager {
         config.set(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.color, value);
     }
     
+    public void setValue(@NonNull ItemStack item, @NonNull String color) {
+        ItemMeta meta = item.getItemMeta();
+
+        if (!(meta instanceof LeatherArmorMeta leatherArmorMeta)) {
+            return;
+        }
+
+        leatherArmorMeta.setColor(Color.fromRGB(Integer.parseInt(color, 16)));
+        item.setItemMeta(meta);
+    }
+
     public String getValue(ItemStack item) {
         if (!item.hasItemMeta()) {
             return null;

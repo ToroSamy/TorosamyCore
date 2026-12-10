@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.MusicInstrumentMeta;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Map;
 
@@ -33,14 +34,22 @@ public class MusicInstrumentData implements MetaManager {
     }
     
     @Override
-    public void setMeta(Player player, ItemMeta meta, ConfigurationSection config) {
-        if (!(meta instanceof MusicInstrumentMeta musicInstrumentMeta)) {
+    public void setMeta(@NonNull Player player, @NonNull ItemMeta meta, @NonNull ConfigurationSection config) {
+        if (!(meta instanceof MusicInstrumentMeta)) {
             return;
         }
 
         String hornInstrumentName = config.getString(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.hornInstrument, null);
 
         if (hornInstrumentName == null) {
+            return;
+        }
+
+        applyInstrument(meta, hornInstrumentName);
+    }
+
+    private void applyInstrument(@NonNull ItemMeta meta, @NonNull String hornInstrumentName) {
+        if (!(meta instanceof MusicInstrumentMeta musicInstrumentMeta)) {
             return;
         }
 
@@ -54,7 +63,7 @@ public class MusicInstrumentData implements MetaManager {
     }
 
     @Override
-    public void setConfig(ItemStack item, ConfigurationSection config) {
+    public void setConfig(@NonNull ItemStack item, @NonNull ConfigurationSection config) {
         String value = getValue(item);
         
         if (value == null) {
@@ -64,6 +73,17 @@ public class MusicInstrumentData implements MetaManager {
         config.set(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.hornInstrument, value);
     }
     
+    public void setValue(@NonNull ItemStack item, @NonNull String hornInstrument) {
+        ItemMeta meta = item.getItemMeta();
+
+        if (!(meta instanceof MusicInstrumentMeta)) {
+            return;
+        }
+
+        applyInstrument(meta, hornInstrument);
+        item.setItemMeta(meta);
+    }
+
     public String getValue(ItemStack item) {
         if (!item.hasItemMeta()) {
             return null;

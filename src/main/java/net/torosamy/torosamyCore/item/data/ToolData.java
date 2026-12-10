@@ -17,6 +17,7 @@ import org.bukkit.block.BlockType;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import io.papermc.paper.datacomponent.item.Tool;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,8 +42,11 @@ public class ToolData implements DataManager{
     private static final Registry<BlockType> blockRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BLOCK);
     
     @Override
-    public void setItem(ItemStack item, ConfigurationSection config) {
-        List<String> rules = config.getStringList(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.tool);
+    public void setItem(@NonNull ItemStack item, @NonNull ConfigurationSection config) {
+        setValue(item, config.getStringList(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.tool));
+    }
+
+    public void setValue(@NonNull ItemStack item, @NonNull List<String> rules) {
         if (rules.isEmpty()) {
             return;
         }
@@ -133,14 +137,22 @@ public class ToolData implements DataManager{
     }
 
     @Override
-    public void setConfig(ItemStack item, ConfigurationSection config) {
+    public void setConfig(@NonNull ItemStack item, @NonNull ConfigurationSection config) {
         if (!item.hasData(DataComponentTypes.TOOL)) {
             return;
         }
 
+        config.set(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.tool, getValue(item));
+    }
+
+    public List<String> getValue(@NonNull ItemStack item) {
+        if (!item.hasData(DataComponentTypes.TOOL)) {
+            return List.of();
+        }
+
         Tool data = item.getData(DataComponentTypes.TOOL);
         if (data == null) {
-            return;
+            return List.of();
         }
 
         List<String> rulesList = new ArrayList<>();
@@ -156,7 +168,7 @@ public class ToolData implements DataManager{
             String tail = ":" + speed + ":" + getConfig(rule.correctForDrops());
 
             RegistryKeySet<BlockType> blocks = rule.blocks();
-            
+
             if (blocks.equals(pickaxeSet)) {
                 rulesList.add(PICKAXE_SET + tail);
                 continue;
@@ -184,6 +196,6 @@ public class ToolData implements DataManager{
             }
         }
 
-        config.set(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.tool, rulesList);
+        return rulesList;
     }
 }

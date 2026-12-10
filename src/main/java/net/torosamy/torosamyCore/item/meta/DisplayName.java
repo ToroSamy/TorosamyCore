@@ -1,28 +1,27 @@
 package net.torosamy.torosamyCore.item.meta;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.torosamy.torosamyCore.config.ConfigUtil;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public class DisplayName implements MetaManager {
     private static final DisplayName instance = new DisplayName();
 
-    private DisplayName() {
-
-    }
+    private DisplayName() {}
 
     public static DisplayName getInstance() {
         return instance;
     }
     
     @Override
-    public void setMeta(Player player, ItemMeta meta, ConfigurationSection config) {
-        if (meta == null) {
-            return;
-        }
+    public void setMeta(@NonNull Player player, @NonNull ItemMeta meta, @NonNull ConfigurationSection config) {
         String label = ConfigUtil.MAIN_CONFIG.itemAttributeKeys.display;
         
         String displayString = config.getString(label, null);
@@ -30,16 +29,12 @@ public class DisplayName implements MetaManager {
         if (displayString == null) {
             return;
         }
-        
-        String component = player == null ?
-                MessageUtil.format(displayString) :
-                MessageUtil.format(player, displayString);
-        
-        meta.setDisplayName(component);
+
+        meta.displayName(MessageUtil.component(player, displayString));
     }
 
     @Override
-    public void setConfig(ItemStack item, ConfigurationSection config) {
+    public void setConfig(@NonNull ItemStack item, @NonNull ConfigurationSection config) {
         String name = getValue(item);
         
         if ("空气".equals(name)) {
@@ -49,6 +44,18 @@ public class DisplayName implements MetaManager {
         String label = ConfigUtil.MAIN_CONFIG.itemAttributeKeys.display;
 
         config.set(label, name);
+    }
+
+    public void setValue(@Nullable Player player, @NonNull ItemStack item, String name) {
+        ItemMeta meta = item.getItemMeta();
+
+        if (meta == null) {
+            return;
+        }
+
+        meta.displayName(MessageUtil.component(player, name));
+
+        item.setItemMeta(meta);
     }
 
     public String getValue(ItemStack item) {
@@ -66,6 +73,12 @@ public class DisplayName implements MetaManager {
             return materialName;
         }
 
-        return meta.getDisplayName();
+        Component component = meta.displayName();
+
+        if (component == null) {
+            return materialName;
+        }
+
+        return MiniMessage.miniMessage().serialize(component);
     }
 }

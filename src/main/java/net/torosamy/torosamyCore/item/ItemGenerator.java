@@ -5,6 +5,7 @@ import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyCore.config.ConfigUtil;
 import net.torosamy.torosamyCore.config.MainConfig;
 import net.torosamy.torosamyCore.item.data.ConsumeData;
+import net.torosamy.torosamyCore.item.data.CustomModel;
 import net.torosamy.torosamyCore.item.data.DeathProtectionData;
 import net.torosamy.torosamyCore.item.data.ToolData;
 import net.torosamy.torosamyCore.item.meta.*;
@@ -43,7 +44,7 @@ public class ItemGenerator {
             return config;
         }
 
-        CustomModelData.getInstance().setConfig(itemStack, config);
+        CustomModel.getInstance().setConfig(itemStack, config);
         DisplayName.getInstance().setConfig(itemStack, config);
         EquipData.getInstance().setConfig(itemStack, config);
         FoodData.getInstance().setConfig(itemStack, config);
@@ -89,7 +90,7 @@ public class ItemGenerator {
             return itemStack;
         }
 
-        CustomModelData.getInstance().setMeta(player, itemMeta, config);
+
         DisplayName.getInstance().setMeta(player, itemMeta, config);
         EquipData.getInstance().setMeta(player, itemMeta, config);
         FoodData.getInstance().setMeta(player, itemMeta, config);
@@ -110,7 +111,7 @@ public class ItemGenerator {
         ConsumeData.getInstance().setItem(itemStack, config);
         DeathProtectionData.getInstance().setItem(itemStack, config);
         ToolData.getInstance().setItem(itemStack, config);
-        
+        CustomModel.getInstance().setItem(itemStack, config);
 
         
         for (String nbtString : config.getStringList(keys.nbtString)) {
