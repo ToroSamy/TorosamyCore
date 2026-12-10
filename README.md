@@ -171,6 +171,7 @@ example-sword:
 | `%randomnumber_<最大值>%` | 0 ~ 最大值（含）之间的随机整数 |
 | `%randomnumber_<最小值>_<最大值>%` | 指定区间内的随机整数 |
 | `%nearby_near_<半径>%` / `%nearby_far_<半径>%` | 附近最近 / 最远的其他玩家（不含自己，默认排除 OP） |
+| `%nearby_near_<半径>_contain-op%` / `%nearby_far_<半径>_contain-op%` | 同上，但把 OP（管理员）也算进候选玩家 |
 | `%timeoperate_year%`、`%timeoperate_month%`、`%timeoperate_date%`、`%timeoperate_hour%`、`%timeoperate_minute%`、`%timeoperate_second%` | 服务器当前时间各部分 |
 | `%timeoperate_full%` / `%timeoperate_full_cn%` / `%timeoperate_date_cn%` / `%timeoperate_time_cn%` | 组合格式 |
 | `%timeoperate_day%` / `%timeoperate_day_short%` / `%timeoperate_day_of_year%` / `%timeoperate_quarter%` / `%timeoperate_ampm%` | 星期、年内天数、季度、上下午 |

@@ -36,7 +36,7 @@ public class NearbyHolder extends PlaceholderExpansion {
             return null;
         }
         
-        boolean containOp = split.length > 2 && "contain-op".equals(split[3]);
+        boolean containOp = split.length > 2 && "contain-op".equals(split[2]);
 
         if (player instanceof Player onlinePlayer) {
             int radius = TorosamyCoreAPI.parseInt(split[1]);
