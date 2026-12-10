@@ -26,6 +26,37 @@ public class RequestManager extends BukkitRunnable {
         return null;
     }
 
+
+    public <T extends BaseRequest> List<T> getRequestsByReceiverName(String receiverName, Class<T> clazz) {
+        Objects.requireNonNull(clazz, "type");
+
+        List<T> result = new ArrayList<>();
+
+        for (BaseRequest request : requests.values()) {
+            if (request.isExpired() || !request.isReceiver(receiverName) || !clazz.isInstance(request)) {
+                continue;
+            }
+            result.add(clazz.cast(request));
+        }
+
+        return result;
+    }
+
+    public <T extends BaseRequest> List<T> getRequestsBySenderName(String senderName, Class<T> clazz) {
+        Objects.requireNonNull(clazz, "type");
+
+        List<T> result = new ArrayList<>();
+
+        for (BaseRequest request : requests.values()) {
+            if (request.isExpired() || !request.isSender(senderName) || !clazz.isInstance(request)) {
+                continue;
+            }
+            result.add(clazz.cast(request));
+        }
+
+        return result;
+    }
+
     private boolean clearByRequest(BaseRequest request) {
         return requests.remove(request.getKey()) != null;
     }
