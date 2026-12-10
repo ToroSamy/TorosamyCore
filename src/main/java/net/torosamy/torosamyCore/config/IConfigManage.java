@@ -13,6 +13,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 public interface IConfigManage {
     default YamlConfiguration generateConfig() {
@@ -171,16 +172,79 @@ public interface IConfigManage {
                     for (String key : section.getKeys(false)) {
                         list.add(section.get(key));
                     }
-                    declaredField.set(this, list);
+                    declaredField.set(this, coerce(declaredField, list));
                     continue;
                 }
 
-                // 普通字段：把读到的值赋回字段
-                declaredField.set(this, o);
+                // 普通字段：把读到的值赋回字段，类型不匹配时尽量转换
+                declaredField.set(this, coerce(declaredField, o));
 
-            } catch (IllegalAccessException exception) {
-                exception.printStackTrace();
+            } catch (IllegalAccessException | IllegalArgumentException exception) {
+                // 类型无法转换时保留字段默认值，只记录日志，不中断插件启用
+                Logger.getLogger("TorosamyCore").warning("[配置] " + configKey + " 的值类型不匹配，已保留默认值: "
+                        + declaredField.getName() + " (" + exception.getClass().getSimpleName() + ")");
             }
         }
+    }
+
+    // 把配置里读到的值尽量转换成字段声明的类型，转换不了就返回原值交给赋值处抛错
+    private static Object coerce(Field field, Object value) {
+        Class<?> type = field.getType();
+
+        if (value == null || type.isInstance(value)) {
+            return value;
+        }
+
+        // List 字段收到单个值时包装成单元素列表
+        if (List.class.isAssignableFrom(type)) {
+            return List.of(value);
+        }
+
+        // String 字段收到列表时按行拼接
+        if (type == String.class) {
+            if (value instanceof List<?> list) {
+                return String.join("\n", list.stream().map(String::valueOf).toList());
+            }
+            return String.valueOf(value);
+        }
+
+        if (value instanceof Number number) {
+            if (type == int.class || type == Integer.class) {
+                return number.intValue();
+            }
+            if (type == long.class || type == Long.class) {
+                return number.longValue();
+            }
+            if (type == double.class || type == Double.class) {
+                return number.doubleValue();
+            }
+            if (type == float.class || type == Float.class) {
+                return number.floatValue();
+            }
+            if (type == short.class || type == Short.class) {
+                return number.shortValue();
+            }
+            if (type == byte.class || type == Byte.class) {
+                return number.byteValue();
+            }
+        }
+
+        if (value instanceof String text) {
+            String trimmed = text.trim();
+
+            if (type == boolean.class || type == Boolean.class) {
+                return Boolean.parseBoolean(trimmed);
+            }
+
+            if (type.isEnum()) {
+                for (Object constant : type.getEnumConstants()) {
+                    if (((Enum<?>) constant).name().equalsIgnoreCase(trimmed)) {
+                        return constant;
+                    }
+                }
+            }
+        }
+
+        return value;
     }
 }

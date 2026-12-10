@@ -40,6 +40,10 @@ public class TeleportTask extends BukkitRunnable {
         return true;
     }
 
+    public static String getUnsafeMessage() {
+        return ConfigUtil.MAIN_CONFIG.teleportTaskUnsafe;
+    }
+
     private TeleportTask(int cooldown, Player player, Location targetLocation) {
         this.player = player;
         this.targetLocation = targetLocation;
