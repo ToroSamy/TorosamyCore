@@ -1,5 +1,7 @@
 package net.torosamy.torosamyCore.item.meta;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.torosamy.torosamyCore.config.ConfigUtil;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import org.bukkit.configuration.ConfigurationSection;
@@ -14,9 +16,7 @@ import java.util.List;
 public class ItemLore implements MetaManager {
     private static final ItemLore instance = new ItemLore();
 
-    private ItemLore() {
-
-    }
+    private ItemLore() {}
 
     public static ItemLore getInstance() {
         return instance;
@@ -24,20 +24,11 @@ public class ItemLore implements MetaManager {
     
     @Override
     public void setMeta(@NonNull Player player, @NonNull ItemMeta meta, @NonNull ConfigurationSection config) {
-        if (meta == null) {
-            return;
-        }
-        
-        List<String> lore = new ArrayList<>();
-        
-        config.getStringList(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.lore).forEach(it-> {
-            String line = player == null ?
-                    MessageUtil.format(it) :
-                    MessageUtil.format(player, it);
-            lore.add(line);
-        });
-        
-        meta.setLore(lore);
+        List<Component> list = config.getStringList(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.lore).stream()
+                .map(line -> MessageUtil.component(player, line))
+                .toList();
+
+        meta.lore(list);
     }
 
     @Override
@@ -50,7 +41,7 @@ public class ItemLore implements MetaManager {
         
         config.set(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.lore, value);
     }
-    
+
     public void setValue(@NonNull ItemStack item, @NonNull List<String> lore) {
         ItemMeta meta = item.getItemMeta();
 
@@ -58,11 +49,11 @@ public class ItemLore implements MetaManager {
             return;
         }
 
-        List<String> lines = new ArrayList<>();
+        List<Component> components = lore.stream()
+                .map(MessageUtil::component)
+                .toList();
 
-        lore.forEach(it -> lines.add(MessageUtil.format(it)));
-
-        meta.setLore(lines);
+        meta.lore(components);
         item.setItemMeta(meta);
     }
 
@@ -71,16 +62,14 @@ public class ItemLore implements MetaManager {
             return List.of();
         }
 
-        List<String> lore = item.getItemMeta().getLore();
+        List<Component> loreComponents = item.getItemMeta().lore();
 
-        if (lore == null) {
+        if (loreComponents == null) {
             return List.of();
         }
 
-        List<String> result = new ArrayList<>();
-
-        lore.forEach(it-> result.add(it.replace("§", "&")));
-
-        return result;
+        return loreComponents.stream()
+                .map(component -> LegacyComponentSerializer.legacyAmpersand().serialize(component))
+                .toList();
     }
 }

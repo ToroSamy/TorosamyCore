@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -21,9 +22,11 @@ public class TeleportTask extends BukkitRunnable {
     private final Player player;
     private final Location targetLocation;
     private final Location startLocation;
+    private final String waitBypassPermission;
     private int countdown;
 
-    public static boolean startTask(int cooldown, @NonNull Player player, Location targetLocation) {
+
+    public static boolean startTask(int cooldown, @NonNull Player player, @Nullable String waitBypassPermission, Location targetLocation) {
         if (targetLocation == null || !targetLocation.isWorldLoaded()) {
             player.sendMessage(MessageUtil.component(ConfigUtil.MAIN_CONFIG.teleportTaskUnsafe));
             return false;
@@ -35,7 +38,7 @@ public class TeleportTask extends BukkitRunnable {
             removed.cancel();
         }
 
-        BukkitTask task = new TeleportTask(cooldown, player, targetLocation).runTaskTimer(TorosamyCore.plugin, 0L, 20L);
+        BukkitTask task = new TeleportTask(cooldown, player, targetLocation, waitBypassPermission).runTaskTimer(TorosamyCore.plugin, 0L, 20L);
         tasks.put(player.getName(), task);
         return true;
     }
@@ -44,11 +47,12 @@ public class TeleportTask extends BukkitRunnable {
         return ConfigUtil.MAIN_CONFIG.teleportTaskUnsafe;
     }
 
-    private TeleportTask(int cooldown, Player player, Location targetLocation) {
+    private TeleportTask(int cooldown, Player player, Location targetLocation, String waitBypassPermission) {
         this.player = player;
         this.targetLocation = targetLocation;
         this.startLocation = player.getLocation();
         this.countdown = cooldown;
+        this.waitBypassPermission = waitBypassPermission;
     }
 
     @Override
@@ -74,7 +78,7 @@ public class TeleportTask extends BukkitRunnable {
                 return;
             }
 
-            if (player.hasPermission(ConfigUtil.MAIN_CONFIG.teleportCooldownBypassPermission) || countdown <= 0) {
+            if ((waitBypassPermission != null && player.hasPermission(waitBypassPermission)) || countdown <= 0) {
                 player.teleport(targetLocation);
                 this.cancel();
                 tasks.remove(player.getName());

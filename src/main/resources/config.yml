@@ -1,6 +1,6 @@
-correct-command: "&b[服务器娘]&c指令语法错误 正确语法: &e/{command}"
-lack-permission: "&b[服务器娘]&c缺少权限 (&e{permission}&c) 来使用指令"
-command-sender-error: "&b[服务器娘]&c您必须是一名 &e{type} &c才能这么做"
+correct-command: "&b[服务器娘]&c指令语法错误 正确语法: &e/%command%"
+lack-permission: "&b[服务器娘]&c缺少权限 &e%permission% &c来使用指令"
+command-sender-error: "&b[服务器娘]&c只有 &e%type% &c才允许这么做"
 player-type: "玩家"
 admin-type: "管理员"
 unknown-type: "未知类型"
@@ -47,10 +47,8 @@ item-attribute-keys:
   max-durability: "max-durability"
   nbt-string: "nbt-string"
   fire-resistant: "fire-resistant"
-teleport-task-move: "&b[服务器娘]&c传送取消！你在倒计时期间移动了。"
+
+teleport-task-move: "&b[服务器娘]&c因在倒计时期间移动而取消传送"
 teleport-task-big-title: "&a传送将于 &e%s &a秒开始"
 teleport-task-small-title: "&a请勿移动"
-teleport-task-unsafe: "&b[服务器娘]&c传送失败! 传送地点不安全"
-teleport-cooldown-bypass-permission: "essentials.teleport.cooldown.bypass"
-
-timestamp-format: "yyyy-MM-dd HH:mm:ss"
+teleport-task-unsafe: "&b[服务器娘]&c因传送地点出现错误而取消传送"

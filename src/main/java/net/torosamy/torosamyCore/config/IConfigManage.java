@@ -40,7 +40,7 @@ public interface IConfigManage {
 
             declaredField.setAccessible(true);
 
-            String configKey = MessageUtil.fieldToKey(declaredField.getName());
+            String configKey = fieldToKey(declaredField.getName());
 
             try {
                 // 若字段类型实现了 IConfigManage 则视为嵌套子配置 递归生成
@@ -118,7 +118,7 @@ public interface IConfigManage {
 
             // 允许访问 private 字段
             declaredField.setAccessible(true);
-            String configKey = MessageUtil.fieldToKey(declaredField.getName());
+            String configKey = fieldToKey(declaredField.getName());
 
             try {
                 if (IConfigManage.class.isAssignableFrom(declaredField.getType())) {
@@ -246,5 +246,24 @@ public interface IConfigManage {
         }
 
         return value;
+    }
+
+    private static String fieldToKey(String camelCase) {
+        if (camelCase == null || camelCase.isEmpty()) {
+            return camelCase;
+        }
+        StringBuilder kebabCase = new StringBuilder();
+        char[] chars = camelCase.toCharArray();
+        for (char c : chars) {
+            if (Character.isUpperCase(c)) {
+                if (!kebabCase.isEmpty()) {
+                    kebabCase.append('-');
+                }
+                kebabCase.append(Character.toLowerCase(c));
+            } else {
+                kebabCase.append(c);
+            }
+        }
+        return kebabCase.toString();
     }
 }

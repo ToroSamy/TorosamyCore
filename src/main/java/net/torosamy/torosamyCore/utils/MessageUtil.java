@@ -1,36 +1,79 @@
 package net.torosamy.torosamyCore.utils;
 
+import me.clip.placeholderapi.PAPIComponents;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.title.Title;
-import net.torosamy.torosamyCore.config.ConfigUtil;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.NonNull;
 
+import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 public abstract class MessageUtil {
-    private static final JoinConfiguration JOIN_CONFIGURATION = JoinConfiguration.noSeparators();
-    
-    private static final LegacyComponentSerializer LEGACY_COMPONENT_SERIALIZER = LegacyComponentSerializer.legacySection();
+    private static final Map<Character, String> LEGACY_TAGS = Map.ofEntries(
+            Map.entry('0', "<black>"),
+            Map.entry('1', "<dark_blue>"),
+            Map.entry('2', "<dark_green>"),
+            Map.entry('3', "<dark_aqua>"),
+            Map.entry('4', "<dark_red>"),
+            Map.entry('5', "<dark_purple>"),
+            Map.entry('6', "<gold>"),
+            Map.entry('7', "<gray>"),
+            Map.entry('8', "<dark_gray>"),
+            Map.entry('9', "<blue>"),
+            Map.entry('a', "<green>"),
+            Map.entry('b', "<aqua>"),
+            Map.entry('c', "<red>"),
+            Map.entry('d', "<light_purple>"),
+            Map.entry('e', "<yellow>"),
+            Map.entry('f', "<white>"),
+            Map.entry('k', "<obfuscated>"),
+            Map.entry('l', "<b>"),
+            Map.entry('m', "<strikethrough>"),
+            Map.entry('n', "<u>"),
+            Map.entry('o', "<i>"),
+            Map.entry('r', "<reset>")
+    );
 
-    private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
-    
-    private static final GsonComponentSerializer GSON_COMPONENT_SERIALIZER = GsonComponentSerializer.gson();
+    private static final int HEX_COLOR_LENGTH = 6;
+
+    private static final DateTimeFormatter DEFAULT_TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    public static String pareTimestamp(long timestamp) {
+        return DEFAULT_TIMESTAMP_FORMATTER.format(Instant.ofEpochMilli(timestamp).atZone(ZoneId.systemDefault()));
+    }
+
+    public static String pareTimestamp(@NonNull String message, long timestamp) {
+        Duration duration = Duration.ofMillis(timestamp);
+
+        String days = String.valueOf(duration.toDays());
+        String hours = String.valueOf(duration.toHours() % 24);
+        String minutes = String.valueOf(duration.toMinutes() % 60);
+        String seconds = String.valueOf(duration.getSeconds() % 60);
+
+        return message.replace("%s%", seconds)
+                .replace("%d%", days)
+                .replace("%h%", hours)
+                .replace("%m%", minutes);
+    }
+
 
     public static Title smallTitle(String text) {
-        return title(MessageUtil.component("§r"), MessageUtil.component(text));
+        return title(Component.empty(), MessageUtil.component(text));
     }
 
     public static Title bigTitle(String text) {
-        return title(MessageUtil.component(text), MessageUtil.component("§r"));
+        return title(MessageUtil.component(text), Component.empty());
     }
 
     public static Title title(Component big, Component small) {
@@ -38,117 +81,185 @@ public abstract class MessageUtil {
     }
 
     public static Component deserialize(Player player, String message) {
-        if (player != null) {
-            message = PlaceholderAPI.setPlaceholders(player, message);
-        }
-        
-        return LEGACY_COMPONENT_SERIALIZER.deserialize(message.replace("&", "§"));
+        return LegacyComponentSerializer.legacySection().deserialize(ampersandToSection(placeholders(player, message)));
     }
-    
+
     public static Component component(List<Component> components) {
-        return  Component.join(JOIN_CONFIGURATION, components);
+        if (components == null || components.isEmpty()) {
+            return Component.empty();
+        }
+
+        return Component.join(JoinConfiguration.noSeparators(), components);
     }
-    
+
     public static Component component(String message) {
         return component(null, message);
     }
-    
+
+    public static Component component(Player player, Component message) {
+        return PAPIComponents.setPlaceholders(player, message);
+    }
+
     public static String serialize(String message) {
         return serialize(null, message);
     }
-    
+
     public static String serialize(Player player, String message) {
-        if (player != null) {
-            message = PlaceholderAPI.setPlaceholders(player, message);
-        }
-        
-        message = message.replace("&", "§");
-        
-        return message
-                .replace("§0", "<black>")
-                .replace("§1", "<dark_blue>")
-                .replace("§2", "<dark_green>")
-                .replace("§3", "<dark_aqua>")
-                .replace("§4", "<dark_red>")
-                .replace("§5", "<dark_purple>")
-                .replace("§6", "<gold>")
-                .replace("§7", "<gray>")
-                .replace("§8", "<dark_gray>")
-                .replace("§9", "<blue>")
-                .replace("§a", "<green>")
-                .replace("§b", "<aqua>")
-                .replace("§c", "<red>")
-                .replace("§d", "<light_purple>")
-                .replace("§e", "<yellow>")
-                .replace("§f", "<white>")
-                .replace("§k", "<obfuscated>")
-                .replace("§l", "<b>")
-                .replace("§m", "<strikethrough>")
-                .replace("§n", "<u>")
-                .replace("§o", "<i>")
-                .replace("§r", "<reset>");
+        return legacyToMiniMessage(placeholders(player, message));
     }
-    
+
     public static Component component(Player player, String message) {
         return MiniMessage.miniMessage().deserialize(serialize(player, message));
     }
 
-    public static String format(String text) {
-        return LEGACY_COMPONENT_SERIALIZER.serialize(MessageUtil.component(text));
-    }
-
-    public static String format(Player player, String text) {
-        return LEGACY_COMPONENT_SERIALIZER.serialize(MessageUtil.component(player, text));
-    }
-
-    public static String fieldToKey(String camelCase) {
-        if (camelCase == null || camelCase.isEmpty()) {
-            return camelCase;
+    public static String placeholders(Player player, String message) {
+        if (message == null || message.isEmpty()) {
+            return "";
         }
-        StringBuilder kebabCase = new StringBuilder();
-        char[] chars = camelCase.toCharArray();
-        for (char c : chars) {
-            if (Character.isUpperCase(c)) {
-                if (!kebabCase.isEmpty()) {
-                    kebabCase.append('-');
+        if (player == null || message.indexOf('%') < 0 || !Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            return message;
+        }
+
+        try {
+            return PlaceholderAPI.setPlaceholders(player, message);
+        } catch (NoClassDefFoundError ignored) {
+            return message;
+        }
+    }
+
+    private static String legacyToMiniMessage(String message) {
+        StringBuilder result = new StringBuilder(message.length() + 16);
+
+        for (int i = 0; i < message.length(); i++) {
+            char current = message.charAt(i);
+            if (!isLegacyPrefix(current) || i + 1 >= message.length()) {
+                result.append(current);
+                continue;
+            }
+
+            char next = message.charAt(i + 1);
+            if (next == '#') {
+                String hex = readHexDigits(message, i + 2);
+                if (hex != null) {
+                    result.append("<#").append(hex).append('>');
+                    i += 7;
+                    continue;
                 }
-                kebabCase.append(Character.toLowerCase(c));
-            } else {
-                kebabCase.append(c);
+                result.append(current);
+                continue;
+            }
+
+            if (Character.toLowerCase(next) == 'x') {
+                String hex = readLegacyHex(message, i + 2);
+                if (hex != null) {
+                    result.append("<#").append(hex).append('>');
+                    i += 13;
+                    continue;
+                }
+                result.append(current);
+                continue;
+            }
+
+            String tag = LEGACY_TAGS.get(Character.toLowerCase(next));
+            if (tag == null) {
+                result.append(current);
+                continue;
+            }
+
+            result.append(tag);
+            i++;
+        }
+
+        return result.toString();
+    }
+
+    private static String ampersandToSection(String message) {
+        StringBuilder result = new StringBuilder(message.length() + 8);
+
+        for (int i = 0; i < message.length(); i++) {
+            char current = message.charAt(i);
+            if (current != '&' || i + 1 >= message.length()) {
+                result.append(current);
+                continue;
+            }
+
+            char next = message.charAt(i + 1);
+            if (next == '#') {
+                String hex = readHexDigits(message, i + 2);
+                if (hex != null) {
+                    appendLegacyHex(result, hex);
+                    i += 7;
+                    continue;
+                }
+                result.append(current);
+                continue;
+            }
+
+            if (Character.toLowerCase(next) == 'x') {
+                String hex = readLegacyHex(message, i + 2);
+                if (hex != null) {
+                    appendLegacyHex(result, hex);
+                    i += 13;
+                    continue;
+                }
+                result.append(current);
+                continue;
+            }
+
+            char code = Character.toLowerCase(next);
+            if (LEGACY_TAGS.containsKey(code)) {
+                result.append('§').append(code);
+                i++;
+                continue;
+            }
+
+            result.append(current);
+        }
+
+        return result.toString();
+    }
+
+    private static boolean isLegacyPrefix(char character) {
+        return character == '&' || character == '§';
+    }
+
+    private static String readHexDigits(String message, int start) {
+        if (start + HEX_COLOR_LENGTH > message.length()) {
+            return null;
+        }
+
+        for (int i = start; i < start + HEX_COLOR_LENGTH; i++) {
+            if (Character.digit(message.charAt(i), 16) < 0) {
+                return null;
             }
         }
-        return kebabCase.toString();
+
+        return message.substring(start, start + HEX_COLOR_LENGTH).toLowerCase(Locale.ROOT);
     }
 
-    public static String formatTimestamp(long timestamp) {
-        Instant instant = Instant.ofEpochMilli(timestamp);
+    private static String readLegacyHex(String message, int start) {
+        StringBuilder hex = new StringBuilder(HEX_COLOR_LENGTH);
 
-        LocalDateTime dateTime = LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(ConfigUtil.MAIN_CONFIG.timestampFormat);
-        return dateTime.format(formatter);
-    }
-    
-    
-    public static String keyToField(String kebabCase) {
-        if (kebabCase == null || kebabCase.isEmpty()) {
-            return kebabCase;
-        }
-        StringBuilder camelCase = new StringBuilder();
-        boolean nextUpperCase = false;
-        char[] chars = kebabCase.toCharArray();
-        for (char c : chars) {
-            if (c == '-') {
-                nextUpperCase = true;
-            } else {
-                if (nextUpperCase) {
-                    camelCase.append(Character.toUpperCase(c));
-                    nextUpperCase = false;
-                } else {
-                    camelCase.append(c);
-                }
+        for (int i = 0; i < HEX_COLOR_LENGTH; i++) {
+            int index = start + i * 2;
+            if (index + 1 >= message.length() || !isLegacyPrefix(message.charAt(index))) {
+                return null;
             }
+
+            char digit = message.charAt(index + 1);
+            if (Character.digit(digit, 16) < 0) {
+                return null;
+            }
+            hex.append(Character.toLowerCase(digit));
         }
-        return camelCase.toString();
+
+        return hex.toString();
+    }
+
+    private static void appendLegacyHex(StringBuilder target, String hex) {
+        target.append('§').append('x');
+        for (int i = 0; i < hex.length(); i++) {
+            target.append('§').append(hex.charAt(i));
+        }
     }
 }

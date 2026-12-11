@@ -12,9 +12,7 @@ import org.jspecify.annotations.NonNull;
 public class LeatherColor implements MetaManager {
     private static final LeatherColor instance = new LeatherColor();
 
-    private LeatherColor() {
-
-    }
+    private LeatherColor() {}
 
     public static LeatherColor getInstance() {
         return instance;
@@ -23,10 +21,6 @@ public class LeatherColor implements MetaManager {
     
     @Override
     public void setMeta(@NonNull Player player, @NonNull ItemMeta meta, @NonNull ConfigurationSection config) {
-        if (meta == null) {
-            return;
-        }
-        
         String color = config.getString(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.color);
         
         if(color == null || !(meta instanceof LeatherArmorMeta leatherArmorMeta)) {

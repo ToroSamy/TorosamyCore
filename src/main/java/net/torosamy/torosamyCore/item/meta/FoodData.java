@@ -15,9 +15,7 @@ import java.util.List;
 public class FoodData implements MetaManager {
     private static final FoodData instance = new FoodData();
 
-    private FoodData() {
-
-    }
+    private FoodData() {}
 
     public static FoodData getInstance() {
         return instance;
@@ -25,10 +23,6 @@ public class FoodData implements MetaManager {
     
     @Override
     public void setMeta(@NonNull Player player, @NonNull ItemMeta meta, @NonNull ConfigurationSection config) {
-        if (meta == null) {
-            return;
-        }
-
         MainConfig.ItemAttributeKeys keys = ConfigUtil.MAIN_CONFIG.itemAttributeKeys;
         
         FoodComponent foodComponent = meta.getFood();

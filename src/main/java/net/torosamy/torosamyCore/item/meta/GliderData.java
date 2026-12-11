@@ -10,9 +10,7 @@ import org.jspecify.annotations.NonNull;
 public class GliderData implements MetaManager {
     private static final GliderData instance = new GliderData();
 
-    private GliderData() {
-
-    }
+    private GliderData() {}
 
     public static GliderData getInstance() {
         return instance;
@@ -20,10 +18,6 @@ public class GliderData implements MetaManager {
 
     @Override
     public void setMeta(@NonNull Player player, @NonNull ItemMeta meta, @NonNull ConfigurationSection config) {
-        if (meta == null) {
-            return;
-        }
-
         String label = ConfigUtil.MAIN_CONFIG.itemAttributeKeys.glider;
 
         meta.setGlider(config.getBoolean(label, false));

@@ -63,10 +63,6 @@ public class TrimData implements MetaManager {
     
     @Override
     public void setMeta(@NonNull Player player, @NonNull ItemMeta meta, @NonNull ConfigurationSection config) {
-        if (meta == null) {
-            return;
-        }
-        
         String trim = config.getString(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.trim, null);
         
         setMeta(player, meta, trim);

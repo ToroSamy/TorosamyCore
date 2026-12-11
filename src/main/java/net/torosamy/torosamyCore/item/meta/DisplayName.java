@@ -1,5 +1,6 @@
 package net.torosamy.torosamyCore.item.meta;
 
+import me.clip.placeholderapi.PAPIComponents;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.torosamy.torosamyCore.config.ConfigUtil;
@@ -44,6 +45,17 @@ public class DisplayName implements MetaManager {
         String label = ConfigUtil.MAIN_CONFIG.itemAttributeKeys.display;
 
         config.set(label, name);
+    }
+
+    public void setValue(@Nullable Player player, @NonNull ItemStack item, @NonNull Component name) {
+        ItemMeta meta = item.getItemMeta();
+
+        if (meta == null) {
+            return;
+        }
+
+        meta.displayName(PAPIComponents.setPlaceholders(player, name));
+        item.setItemMeta(meta);
     }
 
     public void setValue(@Nullable Player player, @NonNull ItemStack item, String name) {

@@ -15,9 +15,7 @@ import java.util.List;
 public class ItemFlagList implements MetaManager {
     private static final ItemFlagList instance = new ItemFlagList();
 
-    private ItemFlagList() {
-
-    }
+    private ItemFlagList() {}
 
     public static ItemFlagList getInstance() {
         return instance;
@@ -25,10 +23,6 @@ public class ItemFlagList implements MetaManager {
     
     @Override
     public void setMeta(@NonNull Player player, @NonNull ItemMeta meta, @NonNull ConfigurationSection config) {
-        if (meta == null) {
-            return;
-        }
-        
         applyItemFlags(meta, config.getStringList(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.itemFlagList));
     }
 

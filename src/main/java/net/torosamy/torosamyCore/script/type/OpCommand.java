@@ -1,5 +1,6 @@
 package net.torosamy.torosamyCore.script.type;
 
+import me.clip.placeholderapi.PlaceholderAPI;
 import net.torosamy.torosamyCore.script.ScriptContent;
 import net.torosamy.torosamyCore.script.ScriptResult;
 import net.torosamy.torosamyCore.utils.MessageUtil;
@@ -35,7 +36,7 @@ public class OpCommand implements Script {
                 player.setOp(true);
             }
 
-            player.performCommand(MessageUtil.format(command));
+            player.performCommand(PlaceholderAPI.setPlaceholders(player, command));
         } finally {
             if (!wasOp) {
                 player.setOp(false);

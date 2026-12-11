@@ -1,5 +1,6 @@
 package net.torosamy.torosamyCore.script.type;
 
+import me.clip.placeholderapi.PlaceholderAPI;
 import net.torosamy.torosamyCore.script.ScriptContent;
 import net.torosamy.torosamyCore.script.ScriptResult;
 import net.torosamy.torosamyCore.utils.MessageUtil;
@@ -28,7 +29,7 @@ public class Console implements Script {
             return ScriptResult.fail();
         }
 
-        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), MessageUtil.format(command));
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), PlaceholderAPI.setPlaceholders(player, command));
 
         return ScriptResult.success();
     }

@@ -11,9 +11,7 @@ import org.jspecify.annotations.NonNull;
 public class FireResistantData implements MetaManager {
     private static final FireResistantData instance = new FireResistantData();
 
-    private FireResistantData() {
-
-    }
+    private FireResistantData() {}
 
     public static FireResistantData getInstance() {
         return instance;

@@ -1,6 +1,7 @@
 package net.torosamy.torosamyCore.commands;
 
 
+import net.kyori.adventure.text.Component;
 import net.torosamy.torosamyCore.config.ConfigUtil;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import org.bukkit.command.CommandSender;
@@ -26,7 +27,7 @@ public class CommandManager {
         this.manager.exceptionController().registerHandler(InvalidSyntaxException.class, context -> {
             String correctCommand = context.exception().correctSyntax().replace("\\|", "*");
             
-            String message = MessageUtil.format(ConfigUtil.MAIN_CONFIG.correctCommand).replace("{command}", correctCommand);
+            Component message = MessageUtil.component(ConfigUtil.MAIN_CONFIG.correctCommand.replace("%command%", correctCommand));
             
             context.context().sender().sendMessage(message);
         });
@@ -35,7 +36,7 @@ public class CommandManager {
             
             String permission = context.exception().missingPermission().permissionString();
             
-            String message = MessageUtil.format(ConfigUtil.MAIN_CONFIG.lackPermission.replace("{permission}", permission));
+            Component message = MessageUtil.component(ConfigUtil.MAIN_CONFIG.lackPermission.replace("%permission%", permission));
             
             context.context().sender().sendMessage(message);
         });
@@ -50,7 +51,7 @@ public class CommandManager {
             
             String typeString = getFormatTypeString(split[split.length - 1]);
   
-            String message = MessageUtil.format(ConfigUtil.MAIN_CONFIG.commandSenderError.replace("{type}", typeString));
+            Component message = MessageUtil.component(ConfigUtil.MAIN_CONFIG.commandSenderError.replace("{type}", typeString));
             
             context.context().sender().sendMessage(message);
         });
