@@ -16,11 +16,14 @@ import org.bukkit.plugin.java.JavaPlugin
 
 class TorosamyCore : JavaPlugin() {
     companion object{
-        lateinit var plugin: TorosamyCore
+        private lateinit var plugin: TorosamyCore
         val RANDOM_NUMBER_HOLDER: RandomNumberHolder = RandomNumberHolder()
         val NEARBY_HOLDER: NearbyHolder = NearbyHolder()
         val TIME_HOLDER: TimeHolder = TimeHolder()
         val HAND_ITEM_HOLDER: HandItemHolder = HandItemHolder()
+        fun getInstance(): TorosamyCore {
+            return plugin
+        }
     }
     override fun onEnable() {
         plugin = this
@@ -34,7 +37,7 @@ class TorosamyCore : JavaPlugin() {
         NEARBY_HOLDER.register()
         TIME_HOLDER.register()
         HAND_ITEM_HOLDER.register()
-        RequestManager.getInstance().runTaskTimer(this, 0L, 20L);
+        RequestManager.start()
         
         Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&a插件 &eTorosamyCore &a成功开启喵~"))
         Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&a作者 &eTorosamy|yweiyang"))

@@ -9,7 +9,7 @@ public abstract class BaseRequest {
     
     protected final int timeoutSeconds;
     
-    private final long createTime;
+    protected final long createTime;
     
     public BaseRequest(Player sender, Player receiver, int timeoutSeconds) {
         this.sender = sender;
@@ -33,11 +33,7 @@ public abstract class BaseRequest {
     public boolean isExpired() {
         return (System.currentTimeMillis() - createTime) / 1000 >= timeoutSeconds;
     }
-    
-    public abstract void onTryToSendSame();
-    
-    public abstract void onSend();
-    
+
     public abstract void onAccept();
 
     public abstract void onAutoCancel();
@@ -45,32 +41,24 @@ public abstract class BaseRequest {
     public abstract void onManualCancel();
     
     public abstract void onDeny();
+    // 发送成功
+    public abstract void onSend();
+    // 禁止反向发送
+    public abstract void onReverseRequestRefused();
+    // 禁止再次发送
+    public abstract void onDuplicateRequestRefused();
+    // 当向自己发送
+    public abstract void onSendSelf();
 
-    public abstract void onSendFailedByRepeat();
-
-    public abstract void onSendFailedByReceiverSent();
-    
-    public Player getReceiver() {
-        return receiver;
-    }
-
-    public Player getSender() {
-        return sender;
-    }
-    
-    public String getSimpleClassName() {
-        return this.getClass().getSimpleName();
-    }
-    
-    public String getFullClassName() {
-        return this.getClass().getName();
-    }
-    
     public String getKey() {
-        return buildKey(sender.getName(), this.getClass());
+        Class<? extends BaseRequest> clazz = this.getClass();
+
+        return clazz.getName() + ":" + sender.getName() + ":" + receiver.getName();
     }
-    
-    public static String buildKey(String senderName, Class<? extends BaseRequest> clazz) {
-        return clazz.getName() + ":" + senderName;
+
+    public String getReverseKey() {
+        Class<? extends BaseRequest> clazz = this.getClass();
+
+        return clazz.getName() + ":" + receiver.getName() + ":" + sender.getName();
     }
 }

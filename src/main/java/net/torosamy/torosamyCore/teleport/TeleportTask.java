@@ -38,7 +38,7 @@ public class TeleportTask extends BukkitRunnable {
             removed.cancel();
         }
 
-        BukkitTask task = new TeleportTask(cooldown, player, targetLocation, waitBypassPermission).runTaskTimer(TorosamyCore.plugin, 0L, 20L);
+        BukkitTask task = new TeleportTask(cooldown, player, targetLocation, waitBypassPermission).runTaskTimer(TorosamyCore.Companion.getInstance(), 0L, 20L);
         tasks.put(player.getName(), task);
         return true;
     }
@@ -93,7 +93,7 @@ public class TeleportTask extends BukkitRunnable {
             countdown--;
 
         } catch (Exception exception) {
-            TorosamyCore.plugin.getLogger().log(Level.WARNING, "TeleportTaskError: " + player.getName(), exception);
+            TorosamyCore.Companion.getInstance().getLogger().log(Level.WARNING, "TeleportTaskError: " + player.getName(), exception);
             this.cancel();
             tasks.remove(player.getName());
             return;

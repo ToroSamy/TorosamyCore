@@ -12,13 +12,13 @@ public class ConfigUtil {
 
     public static final MainConfig MAIN_CONFIG = new MainConfig();
     
-    private static final ConfigFile langConfigFile = new ConfigFile(TorosamyCore.plugin, "lang.yml");
+    private static final ConfigFile langConfigFile = new ConfigFile(TorosamyCore.Companion.getInstance(), "lang.yml");
     
     private static YamlConfiguration langConfig;
     
     public static void initConfig() {
         configs.clear();
-        configs.add(new Config(MAIN_CONFIG, new ConfigFile(TorosamyCore.plugin, "config.yml")));
+        configs.add(new Config(MAIN_CONFIG, new ConfigFile(TorosamyCore.Companion.getInstance(), "config.yml")));
     }
 
     public static void reloadConfig() {

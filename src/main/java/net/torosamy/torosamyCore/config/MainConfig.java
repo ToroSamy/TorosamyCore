@@ -1,5 +1,7 @@
 package net.torosamy.torosamyCore.config;
 
+import org.bukkit.inventory.ItemStack;
+
 public class MainConfig implements IConfigManage {
     public String correctCommand;
     public String lackPermission;
@@ -52,4 +54,6 @@ public class MainConfig implements IConfigManage {
     public String teleportTaskBigTitle;
     public String teleportTaskSmallTitle;
     public String teleportTaskUnsafe;
+
+    public ItemStack menuDefaultItem;
 }

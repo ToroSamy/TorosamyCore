@@ -7,7 +7,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 public class RequestCancelListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        RequestManager.getInstance().clearByName(event.getPlayer().getName());
+        RequestManager.clearByName(event.getPlayer().getName());
     }
 
 }

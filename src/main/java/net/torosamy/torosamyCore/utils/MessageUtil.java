@@ -4,12 +4,15 @@ import me.clip.placeholderapi.PAPIComponents;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -51,6 +54,17 @@ public abstract class MessageUtil {
 
     public static String pareTimestamp(long timestamp) {
         return DEFAULT_TIMESTAMP_FORMATTER.format(Instant.ofEpochMilli(timestamp).atZone(ZoneId.systemDefault()));
+    }
+
+    public static @NonNull Component component(@Nullable Player player, @NonNull String message, @Nullable String hover, @Nullable String command) {
+        Component component = MessageUtil.component(player, message);
+        if (hover != null) {
+            component = component.hoverEvent(HoverEvent.showText(MessageUtil.component(hover)));
+        }
+        if (player != null && command != null) {
+            component = component.clickEvent(ClickEvent.runCommand(PlaceholderAPI.setPlaceholders(player, command)));
+        }
+        return component;
     }
 
     public static String pareTimestamp(@NonNull String message, long timestamp) {

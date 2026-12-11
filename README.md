@@ -12,7 +12,7 @@ Torosamy 系列 Paper 插件共用的**基础库插件**：脚本引擎、物品
 | 脚本引擎 | 一行一条脚本，支持消息 / 标题 / 音效 / 玩家指令 / 控制台指令 / 条件判断 / 物品消耗等，支持 deny 分支与嵌套上限 |
 | 物品生成 | 用 YAML 描述物品：名称、描述、附魔、旗标、自定义模型、工具与消耗属性、NBT 等 |
 | GUI 菜单 | `MenuHolder` + `MenuItemOption` + `MenuListener`，支持填充槽、左右键脚本、deny 脚本、关闭回调 |
-| 请求系统 | `BaseRequest` + `RequestManager`：同一发送者只会保留一条请求，支持超时、接受 / 拒绝 / 取消回调 |
+| 请求系统 | `BaseRequest` + `RequestManager`：按「请求类型 + 发送者 + 接收者」管理请求，支持多目标、反向请求、超时与接受 / 拒绝 / 取消回调 |
 | 传送任务 | `TeleportTask`：倒计时、移动取消、目标世界未加载保护、可配置绕过权限 |
 | 占位符 | 通过 PlaceholderAPI 提供 `randomnumber`、`nearby`、`timeoperate`、`handitem` 四个扩展 |
 | 工具方法 | 分页计算、附近实体查询、自定义物品判定、Location / ItemStack 与 YAML 的互转 |
@@ -148,20 +148,25 @@ example-sword:
 
 ## 请求系统
 
-`BaseRequest` 定义一次"请求"，`RequestManager` 负责存放与超时：
+`BaseRequest` 定义一次"请求"，`RequestManager` 负责存放、查找与超时清理，两者都可被各插件直接复用。
 
-- 键为「请求类型 + 发送者」，**同一发送者同时只会有一条请求**；
-- 每 20 tick 清理一次过期请求，并回调 `onAutoCancel()`；
-- 回调：`onSend()`、`onAccept()`、`onDeny()`、`onManualCancel()`、`onAutoCancel()`、`onTryToSendSame()`、`onSendFailedByRepeat()`、`onSendFailedByReceiverSent()`；
+- 键为「请求类全名:发送者名:接收者名」（玩家名取自 `Player#getName()`），**同一对玩家、同一种请求只会保留一条**；同一发送者可以同时向多个玩家发请求，反向请求（A→B 与 B→A）默认也能共存；
+- 请求类应声明为 `final`：键使用运行时类名，而接受 / 拒绝 / 取消用传入的 `Class` 反查，存在子类时会查不到；
+- `sendRequest(request)` 等价于 `sendRequest(request, true, true)`；第二个参数 `duplicate` 控制同一条请求是否允许再次发送（`false` 时回调 `onDuplicateRequestRefused()`），第三个参数 `reverse` 控制是否允许反向请求（`false` 时回调 `onReverseRequestRefused()`）；
+- 发送向自己会回调 `onSendSelf()` 并返回 `false`；
+- 发送成功回调 `onSend()`；处理结果回调 `onAccept()`、`onDeny()`、`onManualCancel()`、`onAutoCancel()`；
+- 接受 / 拒绝 / 取消统一为 `acceptRequest(接收者名, 发送者名, 类型)`、`denyRequest(接收者名, 发送者名, 类型)`、`cancelRequest(接收者名, 发送者名, 类型)`；
+- 清理：`clearByName(玩家名)` 清掉该玩家相关的全部请求；`clearByName(玩家A, 玩家B, 类型)` 只清这一对玩家的双向请求；`clearByName(玩家名, 类型)` 清掉该玩家在该类型下的全部请求；
+- `RequestManager.start()` 由 TorosamyCore 在 `onEnable()` 调用，每 20 tick 清理一次过期请求并回调 `onAutoCancel()`；
 - 玩家退出时会自动清理其相关请求（`RequestCancelListener`）。
 
 ## 传送任务
 
-`TeleportTask.startTask(倒计时秒数, 玩家, 目标位置)`：
+`TeleportTask.startTask(倒计时秒数, 玩家, 绕过权限, 目标位置)`（绕过权限可为 `null`）：
 
-- 目标世界未加载时直接失败并提示 `teleport-task-unsafe`；
+- 目标世界未加载时直接失败并返回 `false`，文案可通过 `TeleportTask.getUnsafeMessage()` 获取；
 - 倒计时期间显示标题与音效，玩家移动则取消（`isPlayerStill`）；
-- 玩家拥有 `teleport-cooldown-bypass-permission` 时立即传送；
+- 玩家拥有传入的绕过权限时跳过倒计时、立即传送；
 - 同一玩家重复发起会取消上一个任务。
 
 ## PlaceholderAPI 占位符

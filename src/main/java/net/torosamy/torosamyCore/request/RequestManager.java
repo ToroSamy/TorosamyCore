@@ -1,147 +1,110 @@
 package net.torosamy.torosamyCore.request;
 
+import net.torosamy.torosamyCore.TorosamyCore;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
+
 import java.util.*;
 
 public class RequestManager extends BukkitRunnable {
-    private static final RequestManager instance = new RequestManager();
-    // ClassName:senderName
-    private final Map<String, BaseRequest> requests = new HashMap<>();
+    private static BukkitTask instance = null;
+    // <ClassName:senderName:receiverName, request>
+    private static final Map<String, BaseRequest> requests = new HashMap<>();
 
-    public <T extends BaseRequest> T getRequestBySenderName(String senderName, Class<T> clazz) {
-        BaseRequest request = requests.get(BaseRequest.buildKey(senderName, clazz));
-
-        if (clazz.isInstance(request)) {
-            return clazz.cast(request);
-        }
-        return null;
-    }
-
-    public <T extends BaseRequest> T getRequestByReceiverName(String receiverName, Class<T> clazz) {
-        for (BaseRequest request : requests.values()) {
-            if (request.isReceiver(receiverName) && clazz.isInstance(request)) {
-                return clazz.cast(request);
-            }
-        }
-        return null;
-    }
-
-
-    public <T extends BaseRequest> List<T> getRequestsByReceiverName(String receiverName, Class<T> clazz) {
-        Objects.requireNonNull(clazz, "type");
-
-        List<T> result = new ArrayList<>();
-
-        for (BaseRequest request : requests.values()) {
-            if (request.isExpired() || !request.isReceiver(receiverName) || !clazz.isInstance(request)) {
-                continue;
-            }
-            result.add(clazz.cast(request));
-        }
-
-        return result;
-    }
-
-    public <T extends BaseRequest> List<T> getRequestsBySenderName(String senderName, Class<T> clazz) {
-        Objects.requireNonNull(clazz, "type");
-
-        List<T> result = new ArrayList<>();
-
-        for (BaseRequest request : requests.values()) {
-            if (request.isExpired() || !request.isSender(senderName) || !clazz.isInstance(request)) {
-                continue;
-            }
-            result.add(clazz.cast(request));
-        }
-
-        return result;
-    }
-
-    private boolean clearByRequest(BaseRequest request) {
-        return requests.remove(request.getKey()) != null;
-    }
-
-    public boolean clearByName(String username) {
-        return requests.entrySet().removeIf(it-> it.getValue().isMember(username));
-    }
-
-    public <T extends BaseRequest> void clearRequest(Class<T> type) {
-        Objects.requireNonNull(type, "type");
-        requests.entrySet().removeIf(entry -> type.isInstance(entry.getValue()));
-    }
-
-    public boolean clearByName(String username, Class<? extends BaseRequest> clazz) {
-        return requests.entrySet().removeIf(it-> 
-                it.getValue().isMember(username) && it.getValue().getFullClassName().equals(clazz.getName())
-        );
-    }
-
-    public boolean clearBySenderName(String senderName, Class<? extends BaseRequest> clazz) {
-        return requests.remove(BaseRequest.buildKey(senderName, clazz)) != null;
-    }
-
-    public boolean clearByReceiverName(String receiverName, Class<? extends BaseRequest> clazz) {
-        return requests.entrySet().removeIf(it -> 
-            it.getValue().isReceiver(receiverName) && it.getValue().getFullClassName().equals(clazz.getName())
-        );
-    }
-    
     private RequestManager() {}
-    
-    public static RequestManager getInstance() {
-        return instance;
+
+    public static void start() {
+        if (instance == null || instance.isCancelled()) {
+            instance = new RequestManager().runTaskTimer(TorosamyCore.Companion.getInstance(), 0L, 20L);
+        }
     }
 
-    public <T extends BaseRequest> boolean sendRequest(BaseRequest newRequest, Class<T> type) {
-        return sendRequest(newRequest, type, false);
-    }
-    
-    public <T extends BaseRequest> boolean sendRequest(BaseRequest newRequest, Class<T> type, boolean forceSend) {
-        String newKey = newRequest.getKey();
-
+    public static <T extends BaseRequest> void clear(Class<T> type) {
         Objects.requireNonNull(type, "type");
 
-        for (BaseRequest request : requests.values()) {
-            if (request.sender.getName().equals(newRequest.receiver.getName()) &&
-                request.receiver.getName().equals(newRequest.sender.getName()) &&
-                type.isInstance(request)) {
-                newRequest.onSendFailedByReceiverSent();
-                return false;
-            }
+        requests.entrySet().stream()
+                .filter(it -> type.isInstance(it.getValue()))
+                .map(Map.Entry::getKey)
+                .toList()
+                .forEach(requests::remove);
+    }
+
+    public static void clearByName(String username) {
+        requests.entrySet().removeIf(it-> it.getValue().isMember(username));
+    }
+
+    public static <T extends BaseRequest> void clearByName(String nameA, String nameB, Class<T> type) {
+        Objects.requireNonNull(type, "type");
+
+        String keyA = type.getName() + ":" + nameA + ":" + nameB;
+        String keyB = type.getName() + ":" + nameB + ":" + nameA;
+        requests.remove(keyA);
+        requests.remove(keyB);
+    }
+
+    public static <T extends BaseRequest> void clearByName(String username, Class<T> type) {
+        Objects.requireNonNull(type, "type");
+
+        requests.entrySet().removeIf(it->
+                it.getValue().isMember(username) && type.isInstance(it.getValue())
+        );
+    }
+
+    public static <T extends BaseRequest> boolean sendRequest(T newRequest) {
+        return sendRequest(newRequest, true, true);
+    }
+
+
+    public static <T extends BaseRequest> boolean sendRequest(T newRequest, boolean duplicate, boolean reverse) {
+        // 向自己发送
+        if (newRequest.sender.getName().equals(newRequest.receiver.getName())) {
+            newRequest.onSendSelf();
+            return false;
         }
 
 
-        BaseRequest oldRequest = requests.get(newKey);
-        
+        // 如果禁止反向并且是反向: 拒绝
+        if (!reverse && requests.containsKey(newRequest.getReverseKey())) {
+            newRequest.onReverseRequestRefused();
+            return false;
+        }
+        // 如果允许反向并且是反向: 正常处理
+
+
+        // 如果禁止重复并且是重复: 拒绝
+        if (!duplicate && requests.containsKey(newRequest.getKey())) {
+            newRequest.onDuplicateRequestRefused();
+            return false;
+        }
+
+        // 如果允许重复: 覆盖并发送新请求
+        BaseRequest oldRequest = requests.get(newRequest.getKey());
         if (oldRequest == null) {
-            requests.put(newKey, newRequest);
-            newRequest.onSend();            
+            requests.put(newRequest.getKey(), newRequest);
+            newRequest.onSend();
             return true;
         }
 
-        // 同一个玩家向新的玩家发送请求
-        if (!oldRequest.isReceiver(newRequest.receiver.getName())) {
-            newRequest.onSendFailedByRepeat();
-            return false;
-        }
-
-        // 还是向原来的玩家发送请求
-        newRequest.onTryToSendSame();
-        
-        if (!forceSend) {
-            return false;
-        }
-        
-        requests.put(newKey, newRequest);
+        requests.put(newRequest.getKey(), newRequest);
         newRequest.onSend();
-        return false;
+        return true;
     }
 
 
-    public boolean acceptRequest(BaseRequest request) {
-        String key = request.getKey();
+    public static <T extends BaseRequest> boolean acceptRequest(String receiverName, String senderName, Class<T> type) {
+        Objects.requireNonNull(type, "type");
 
-        if (requests.remove(key) == null) {
+        String key = type.getName() + ":" + senderName + ":" + receiverName;
+
+        BaseRequest request = requests.remove(key);
+
+        if (request == null) {
+            return false;
+        }
+
+        if (request.isExpired()) {
+            request.onAutoCancel();
+            requests.remove(key);
             return false;
         }
         
@@ -149,10 +112,20 @@ public class RequestManager extends BukkitRunnable {
         return true;
     }
 
-    public boolean denyRequest(BaseRequest request) {
-        String key = request.getKey();
+    public static <T extends BaseRequest> boolean denyRequest(String receiverName, String senderName, Class<T> type) {
+        Objects.requireNonNull(type, "type");
 
-        if (requests.remove(key) == null) {
+        String key = type.getName() + ":" + senderName + ":" + receiverName;
+
+        BaseRequest request = requests.remove(key);
+
+        if (request == null) {
+            return false;
+        }
+
+        if (request.isExpired()) {
+            request.onAutoCancel();
+            requests.remove(key);
             return false;
         }
 
@@ -160,10 +133,20 @@ public class RequestManager extends BukkitRunnable {
         return true;
     }
     
-    public boolean cancelRequest(BaseRequest request) {
-        String key = request.getKey();
+    public static <T extends BaseRequest> boolean cancelRequest(String receiverName, String senderName, Class<T> type) {
+        Objects.requireNonNull(type, "type");
 
-        if (requests.remove(key) == null) {
+        String key = type.getName() + ":" + senderName + ":" + receiverName;
+
+        BaseRequest request = requests.remove(key);
+
+        if (request == null) {
+            return false;
+        }
+
+        if (request.isExpired()) {
+            request.onAutoCancel();
+            requests.remove(key);
             return false;
         }
 
@@ -173,12 +156,10 @@ public class RequestManager extends BukkitRunnable {
     
     @Override
     public void run() {
-        requests.entrySet().removeIf(it-> {
-            if (!it.getValue().isExpired()) {
-                return false;
-            }
-            it.getValue().onAutoCancel();
-            return true;
-        });
+        requests.entrySet().stream()
+                .filter(it -> it.getValue().isExpired())
+                .map(Map.Entry::getKey)
+                .toList()
+                .forEach(requests::remove);
     }
 }

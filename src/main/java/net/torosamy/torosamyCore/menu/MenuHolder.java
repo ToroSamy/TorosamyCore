@@ -3,6 +3,7 @@ package net.torosamy.torosamyCore.menu;
 import net.torosamy.torosamyCore.TorosamyCore;
 import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyCore.config.ConfigFile;
+import net.torosamy.torosamyCore.config.ConfigUtil;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -18,8 +19,6 @@ import org.jspecify.annotations.NonNull;
 import java.util.*;
 
 public abstract class MenuHolder implements InventoryHolder {
-    private static final ItemStack fillItem = TorosamyCoreAPI.generateItem(new ConfigFile(TorosamyCore.plugin, "config.yml").getConfig().getConfigurationSection("menu-default-item"));
-
     private static final Map<String, MenuHolder> MENUS = new HashMap<>();
 
     protected final Inventory inventory;
@@ -157,13 +156,13 @@ public abstract class MenuHolder implements InventoryHolder {
 
         if (slots.isEmpty()) {
             for (int i = 0; i < inventory.getSize(); i++) {
-                inventory.setItem(i, fillItem);
+                inventory.setItem(i, ConfigUtil.MAIN_CONFIG.menuDefaultItem);
             }
             return;
         }
 
         for (Integer slot : slots) {
-            inventory.setItem(slot, fillItem);
+            inventory.setItem(slot, ConfigUtil.MAIN_CONFIG.menuDefaultItem);
         }
     }
 

@@ -35,7 +35,7 @@ public class TimeHolder extends PlaceholderExpansion {
 
     @Override
     public @NonNull String getVersion() {
-        return TorosamyCore.plugin.getDescription().getVersion();
+        return TorosamyCore.Companion.getInstance().getDescription().getVersion();
     }
 
     @Override
