@@ -226,16 +226,6 @@ Maven 依赖（版本随各插件的父 POM，当前为 `3.3.0`）：
 **Q：`/core reload` 之后为什么时间格式没变？**
 请确认修改的是 `config.yml` 的 `timestamp-format`，并且保存后执行的是 `/core reload`（不是重启其它插件）。
 
-## 构建与发布
-
-- 整个生态的父 POM 单独放在 [torosamy-maven-parent](https://github.com/ToroSamy/torosamy-maven-parent)，插件通过 `relativePath` 引用，统一管理依赖版本与 `plugin.yml` 公共文本。
-- 推送到 `main` 后由 `.github/workflows/release.yml` 自动发布：版本号由 `.github/scripts/next-version.sh` 计算，成功后创建 `v<version>` tag 与 Release 并附带 jar。
-- 本地构建插件（会按 CI 规则确定 Core 版本）：
-
-```powershell
-.\..\torosamy-maven-parent\tools\build-local.ps1
-```
-
 ## License
 
 [GPL-3.0 license](./LICENSE)
