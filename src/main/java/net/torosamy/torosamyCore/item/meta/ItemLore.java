@@ -1,6 +1,7 @@
 package net.torosamy.torosamyCore.item.meta;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.torosamy.torosamyCore.config.ConfigUtil;
 import net.torosamy.torosamyCore.utils.MessageUtil;
@@ -25,7 +26,7 @@ public class ItemLore implements MetaManager {
     @Override
     public void setMeta(@NonNull Player player, @NonNull ItemMeta meta, @NonNull ConfigurationSection config) {
         List<Component> list = config.getStringList(ConfigUtil.MAIN_CONFIG.itemAttributeKeys.lore).stream()
-                .map(line -> MessageUtil.component(player, line))
+                .map(line -> loreStyle(MessageUtil.component(player, line)))
                 .toList();
 
         meta.lore(list);
@@ -50,11 +51,18 @@ public class ItemLore implements MetaManager {
         }
 
         List<Component> components = lore.stream()
-                .map(MessageUtil::component)
+                .map(line -> loreStyle(MessageUtil.component(line)))
                 .toList();
 
         meta.lore(components);
         item.setItemMeta(meta);
+    }
+
+    // 原版给 lore 行的默认样式是"暗紫 + 斜体"，外层包一层只屏蔽继承来的斜体；行内自己写的斜体仍会生效
+    private static Component loreStyle(@NonNull Component component) {
+        return Component.empty()
+                .decoration(TextDecoration.ITALIC, false)
+                .append(component);
     }
 
     public List<String> getValue(ItemStack item) {

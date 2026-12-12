@@ -51,7 +51,7 @@ public class CommandManager {
             
             String typeString = getFormatTypeString(split[split.length - 1]);
   
-            Component message = MessageUtil.component(ConfigUtil.MAIN_CONFIG.commandSenderError.replace("{type}", typeString));
+            Component message = MessageUtil.component(ConfigUtil.MAIN_CONFIG.commandSenderError.replace("%type%", typeString));
             
             context.context().sender().sendMessage(message);
         });

@@ -2,6 +2,7 @@ package net.torosamy.torosamyCore.item.meta;
 
 import me.clip.placeholderapi.PAPIComponents;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.torosamy.torosamyCore.config.ConfigUtil;
 import net.torosamy.torosamyCore.utils.MessageUtil;
@@ -13,6 +14,8 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public class DisplayName implements MetaManager {
+    private static final String ITALIC_OFF_TAG = "<!italic>";
+
     private static final DisplayName instance = new DisplayName();
 
     private DisplayName() {}
@@ -31,7 +34,7 @@ public class DisplayName implements MetaManager {
             return;
         }
 
-        meta.displayName(MessageUtil.component(player, displayString));
+        meta.displayName(itemStyle(MessageUtil.component(player, displayString)));
     }
 
     @Override
@@ -54,7 +57,7 @@ public class DisplayName implements MetaManager {
             return;
         }
 
-        meta.displayName(PAPIComponents.setPlaceholders(player, name));
+        meta.displayName(itemStyle(PAPIComponents.setPlaceholders(player, name)));
         item.setItemMeta(meta);
     }
 
@@ -65,9 +68,16 @@ public class DisplayName implements MetaManager {
             return;
         }
 
-        meta.displayName(MessageUtil.component(player, name));
+        meta.displayName(itemStyle(MessageUtil.component(player, name)));
 
         item.setItemMeta(meta);
+    }
+
+    // 原版会给带自定义名字的物品强制加斜体，外层包一层关掉；名字里自己写的斜体作为子节点仍会生效
+    private static Component itemStyle(@NonNull Component component) {
+        return Component.empty()
+                .decoration(TextDecoration.ITALIC, false)
+                .append(component);
     }
 
     public String getValue(ItemStack item) {
@@ -91,6 +101,10 @@ public class DisplayName implements MetaManager {
             return materialName;
         }
 
-        return MiniMessage.miniMessage().serialize(component);
+        String miniMessage = MiniMessage.miniMessage().serialize(component);
+        while (miniMessage.startsWith(ITALIC_OFF_TAG)) {
+            miniMessage = miniMessage.substring(ITALIC_OFF_TAG.length());
+        }
+        return miniMessage;
     }
 }

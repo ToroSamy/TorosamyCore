@@ -126,7 +126,7 @@ example-sword:
 | 字段 | 说明 |
 | --- | --- |
 | `material` / `amount` | 材质与数量 |
-| `display` / `lore` | 名称与描述，支持 `&` 颜色 |
+| `display` / `lore` | 名称与描述，支持 `&` 颜色；两者默认都不带斜体，需要斜体时写 `&o` |
 | `enchantment` | 附魔列表，格式 `附魔:等级` |
 | `item-flag-list` | ItemFlag 列表，如 `HIDE_ATTRIBUTES` |
 | `unbreakable` / `durability` / `max-durability` | 不可破坏、当前耐久、最大耐久 |
