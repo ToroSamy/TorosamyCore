@@ -1,8 +1,10 @@
 package net.torosamy.torosamyCore.request;
 
 import net.torosamy.torosamyCore.TorosamyCore;
+import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
+import org.jspecify.annotations.NonNull;
 
 import java.util.*;
 
@@ -17,6 +19,31 @@ public class RequestManager extends BukkitRunnable {
         if (instance == null || instance.isCancelled()) {
             instance = new RequestManager().runTaskTimer(TorosamyCore.Companion.getInstance(), 0L, 20L);
         }
+    }
+
+    public static @NonNull <T extends BaseRequest> List<T> getRequestsBySender(@NonNull Player sender, Class<T> type) {
+        Objects.requireNonNull(type, "type");
+
+        String name = sender.getName();
+
+        return requests.values().stream()
+                .filter(type::isInstance)
+                .map(type::cast)
+                .filter(it -> it.isSender(name))
+                .toList();
+    }
+
+
+    public static @NonNull <T extends BaseRequest> List<T> getRequestsByReceiver(@NonNull Player receiver, Class<T> type) {
+        Objects.requireNonNull(type, "type");
+
+        String name = receiver.getName();
+
+        return requests.values().stream()
+                .filter(type::isInstance)
+                .map(type::cast)
+                .filter(it -> it.isReceiver(name))
+                .toList();
     }
 
     public static <T extends BaseRequest> void clear(Class<T> type) {
