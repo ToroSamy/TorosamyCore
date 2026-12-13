@@ -4,7 +4,6 @@ import org.bukkit.inventory.ItemStack;
 
 public class MainConfig implements IConfigManage {
     public String correctCommand;
-    public String lackPermission;
     public String commandSenderError;
     public String playerType;
     public String adminType;
@@ -14,6 +13,12 @@ public class MainConfig implements IConfigManage {
     public String scriptChainBreakMessage;
     public Integer scriptMaxDepth = 16;
 
+    public String lackPermission;
+    public String playerNotFound;
+    public String invalidTarget;
+    public String invalidPage;
+    public String invalidAmount;
+    public String  invalidName;
     public ItemAttributeKeys itemAttributeKeys = new ItemAttributeKeys();
     public class ItemAttributeKeys implements IConfigManage {
         public String display;

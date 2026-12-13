@@ -9,6 +9,7 @@ import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.title.Title;
+import net.torosamy.torosamyCore.config.ConfigUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;
@@ -139,6 +140,31 @@ public abstract class MessageUtil {
         } catch (NoClassDefFoundError ignored) {
             return message;
         }
+    }
+
+    public static @NonNull String permission(@NonNull String permission) {
+        return ConfigUtil.MAIN_CONFIG.lackPermission.replace("%permission%", permission);
+    }
+
+
+    public static @NonNull String playerNotFound() {
+        return ConfigUtil.MAIN_CONFIG.playerNotFound;
+    }
+
+    public static @NonNull String invalidPage() {
+        return ConfigUtil.MAIN_CONFIG.invalidPage;
+    }
+
+    public static @NonNull String invalidAmount() {
+        return ConfigUtil.MAIN_CONFIG.invalidAmount;
+    }
+
+    public static @NonNull String invalidTarget() {
+        return ConfigUtil.MAIN_CONFIG.invalidTarget;
+    }
+
+    public static @NonNull String invalidName() {
+        return ConfigUtil.MAIN_CONFIG.invalidName;
     }
 
     private static String legacyToMiniMessage(String message) {
