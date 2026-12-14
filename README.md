@@ -136,7 +136,7 @@ example-sword:
 | `tool` | 工具组件（如 `mineable/pickaxe`） |
 | `fire-resistant` / `glider` / `hide-enchantment-glint-override` | 对应原版组件 |
 | `equip.namespace` / `equip.key` / `equip.slot` / `equip.fast-wear` | 可装备组件（自定义装备栏） |
-| `consume.food` / `consume.saturation` / `consume.ignore-limit` / `consume.seconds` / `consume.animation` / `consume.sound` / `consume.particles` | 可消耗组件 |
+| `consume.food` / `consume.saturation` / `consume.ignore-limit` / `consume.seconds` / `consume.animation` / `consume.sound` / `consume.particles` | 可消耗组件；设置任意 `consume.*` 字段都会自动补上 `consumable` 组件，使非食物材质也能食用。`consume.seconds` 缺省 `1.6`，`consume.animation` 缺省 `EAT`，`consume.sound` 缺省 `entity.generic.eat` |
 | `play-animation` | 使用时的动画 |
 | `nbt-int` / `nbt-string` | 写入自定义 NBT |
 

@@ -24,22 +24,38 @@ public class FoodData implements MetaManager {
     @Override
     public void setMeta(@NonNull Player player, @NonNull ItemMeta meta, @NonNull ConfigurationSection config) {
         MainConfig.ItemAttributeKeys keys = ConfigUtil.MAIN_CONFIG.itemAttributeKeys;
-        
-        FoodComponent foodComponent = meta.getFood();
-        foodComponent.setCanAlwaysEat(config.getBoolean(keys.consumeIgnoreLimit, false));
 
-        int nutrition = config.getInt(keys.consumeFood, 0);
-        int saturation = config.getInt(keys.consumeSaturation, 0);
-
-        if (nutrition >= 0) {
-            foodComponent.setNutrition(nutrition);
+        if (!hasFoodConfig(config, keys)) {
+            return;
         }
 
-        if (saturation >= 0) {
-            foodComponent.setSaturation(saturation);
+        FoodComponent foodComponent = meta.getFood();
+
+        if (config.contains(keys.consumeFood)) {
+            int nutrition = config.getInt(keys.consumeFood, 0);
+            if (nutrition >= 0) {
+                foodComponent.setNutrition(nutrition);
+            }
+        }
+
+        if (config.contains(keys.consumeSaturation)) {
+            double saturation = config.getDouble(keys.consumeSaturation, 0);
+            if (saturation >= 0) {
+                foodComponent.setSaturation((float) saturation);
+            }
+        }
+
+        if (config.contains(keys.consumeIgnoreLimit)) {
+            foodComponent.setCanAlwaysEat(config.getBoolean(keys.consumeIgnoreLimit, false));
         }
 
         meta.setFood(foodComponent);
+    }
+
+    private boolean hasFoodConfig(@NonNull ConfigurationSection config, MainConfig.ItemAttributeKeys keys) {
+        return config.contains(keys.consumeFood)
+                || config.contains(keys.consumeSaturation)
+                || config.contains(keys.consumeIgnoreLimit);
     }
 
     @Override
@@ -65,8 +81,10 @@ public class FoodData implements MetaManager {
         if (saturation != 0) {
             config.set(keys.consumeSaturation, saturation);
         }
-        
-        config.set(keys.consumeIgnoreLimit, canAlwaysEat(item));
+
+        if (canAlwaysEat(item)) {
+            config.set(keys.consumeIgnoreLimit, true);
+        }
     }
     
     public float getSaturation(ItemStack item) {
