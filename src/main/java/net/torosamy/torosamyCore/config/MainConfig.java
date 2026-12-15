@@ -31,6 +31,7 @@ public class MainConfig implements IConfigManage {
         public String amount;
         public String trim;
         public String customModelData;
+        public String itemModel;
         public String hideEnchantmentGlintOverride;
         public String equipNamespace;
         public String equipKey;

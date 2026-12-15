@@ -7,6 +7,7 @@ import net.torosamy.torosamyCore.config.MainConfig;
 import net.torosamy.torosamyCore.item.data.ConsumeData;
 import net.torosamy.torosamyCore.item.data.CustomModel;
 import net.torosamy.torosamyCore.item.data.DeathProtectionData;
+import net.torosamy.torosamyCore.item.data.ItemModel;
 import net.torosamy.torosamyCore.item.data.ToolData;
 import net.torosamy.torosamyCore.item.meta.*;
 import net.torosamy.torosamyCore.utils.NbtUtil;
@@ -45,6 +46,7 @@ public class ItemGenerator {
         }
 
         CustomModel.getInstance().setConfig(itemStack, config);
+        ItemModel.getInstance().setConfig(itemStack, config);
         DisplayName.getInstance().setConfig(itemStack, config);
         EquipData.getInstance().setConfig(itemStack, config);
         FoodData.getInstance().setConfig(itemStack, config);
@@ -112,6 +114,7 @@ public class ItemGenerator {
         DeathProtectionData.getInstance().setItem(itemStack, config);
         ToolData.getInstance().setItem(itemStack, config);
         CustomModel.getInstance().setItem(itemStack, config);
+        ItemModel.getInstance().setItem(itemStack, config);
 
         
         for (String nbtString : config.getStringList(keys.nbtString)) {

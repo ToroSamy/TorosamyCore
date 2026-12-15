@@ -32,6 +32,7 @@ item-attribute-keys:
   trim: "trim"
   horn-instrument: "horn-instrument"
   custom-model-data: "custom-model-data"
+  item-model: "item-model"
   hide-enchantment-glint-override: "hide-enchantment-glint-override"
   glider: "glider"
   equip-namespace: "equip.namespace"
