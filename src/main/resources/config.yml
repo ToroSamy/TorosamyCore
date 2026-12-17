@@ -54,6 +54,10 @@ item-attribute-keys:
   max-durability: "max-durability"
   nbt-string: "nbt-string"
   fire-resistant: "fire-resistant"
+  head-texture: "head-texture"
+  head-owner: "head-owner"
+  head-value: "head-value"
+  head-signature: "head-signature"
 
 teleport-task-move: "&b[服务器娘]&c因在倒计时期间移动而取消传送"
 teleport-task-big-title: "&a传送将于 &e%s &a秒开始"

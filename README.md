@@ -139,6 +139,7 @@ example-sword:
 | `consume.food` / `consume.saturation` / `consume.ignore-limit` / `consume.seconds` / `consume.animation` / `consume.sound` / `consume.particles` | 可消耗组件；设置任意 `consume.*` 字段都会自动补上 `consumable` 组件，使非食物材质也能食用。`consume.seconds` 缺省 `1.6`，`consume.animation` 缺省 `EAT`，`consume.sound` 缺省 `entity.generic.eat` |
 | `play-animation` | 使用时的动画 |
 | `nbt-int` / `nbt-string` | 写入自定义 NBT |
+| `head-texture` / `head-owner` / `head-value` / `head-signature` | 生成玩家头颅：`head-texture` 填皮肤材质哈希或完整皮肤 URL；`head-owner` 按玩家名使用其皮肤；`head-value` + `head-signature` 使用完整 textures 属性。写了任一 `head-*` 字段且未写 `material` 时自动使用 `PLAYER_HEAD`；优先级为 `head-value` > `head-texture` > `head-owner`，支持 PlaceholderAPI 占位符 |
 
 ## GUI 菜单
 

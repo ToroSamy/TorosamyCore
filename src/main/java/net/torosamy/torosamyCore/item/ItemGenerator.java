@@ -47,6 +47,7 @@ public class ItemGenerator {
 
         CustomModel.getInstance().setConfig(itemStack, config);
         ItemModel.getInstance().setConfig(itemStack, config);
+        SkullData.getInstance().setConfig(itemStack, config);
         DisplayName.getInstance().setConfig(itemStack, config);
         EquipData.getInstance().setConfig(itemStack, config);
         FoodData.getInstance().setConfig(itemStack, config);
@@ -77,11 +78,13 @@ public class ItemGenerator {
 
         MainConfig.ItemAttributeKeys keys = ConfigUtil.MAIN_CONFIG.itemAttributeKeys;
 
+        Material defaultMaterial = SkullData.getInstance().hasHeadConfig(config) ? Material.PLAYER_HEAD : DEFAULT_MATERIAL;
+
         Material material = Material.getMaterial(
-                config.getString(keys.material, DEFAULT_MATERIAL.name()).toUpperCase()
+                config.getString(keys.material, defaultMaterial.name()).toUpperCase()
         );
         if (material == null) {
-            material = DEFAULT_MATERIAL;
+            material = defaultMaterial;
         }
         
         ItemStack itemStack = new ItemStack(material, config.getInt(keys.amount, 1));
@@ -94,6 +97,7 @@ public class ItemGenerator {
 
 
         DisplayName.getInstance().setMeta(player, itemMeta, config);
+        SkullData.getInstance().setMeta(player, itemMeta, config);
         EquipData.getInstance().setMeta(player, itemMeta, config);
         FoodData.getInstance().setMeta(player, itemMeta, config);
         TrimData.getInstance().setMeta(player, itemMeta, config);

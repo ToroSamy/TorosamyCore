@@ -54,6 +54,10 @@ public class MainConfig implements IConfigManage {
         public String tool;
         public String durability;
         public String maxDurability;
+        public String headTexture;
+        public String headOwner;
+        public String headValue;
+        public String headSignature;
     }
 
     public String teleportTaskMove;

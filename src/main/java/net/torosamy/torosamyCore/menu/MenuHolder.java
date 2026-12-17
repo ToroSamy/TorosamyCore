@@ -7,6 +7,7 @@ import net.torosamy.torosamyCore.config.ConfigUtil;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -27,13 +28,15 @@ public abstract class MenuHolder implements InventoryHolder {
 
     protected final String title;
 
-    private final Map<Integer, List<String>> rightScripts = new HashMap<>();
+    protected final Sound sound;
 
-    private final Map<Integer, List<String>> leftScripts = new HashMap<>();
+    protected final Map<Integer, List<String>> rightScripts = new HashMap<>();
 
-    private final Map<Integer, Map<String, List<String>>> denyScripts = new HashMap<>();
+    protected final Map<Integer, List<String>> leftScripts = new HashMap<>();
 
-    private final Map<Integer, Map<String, String>> holder = new HashMap<>();
+    protected final Map<Integer, Map<String, List<String>>> denyScripts = new HashMap<>();
+
+    protected final Map<Integer, Map<String, String>> holder = new HashMap<>();
 
     protected abstract void handleClick(@NonNull InventoryClickEvent event, @NonNull Player player);
 
@@ -44,9 +47,15 @@ public abstract class MenuHolder implements InventoryHolder {
     }
 
     public MenuHolder(String menuName, String title, int size, boolean fill, List<Integer> fillSlots) {
+        this(menuName, title, size, fill, fillSlots, TorosamyCoreAPI.DEFAULT_SOUND);
+    }
+
+    public MenuHolder(String menuName, String title, int size, boolean fill, List<Integer> fillSlots, @NonNull Sound sound) {
         this.menuName = menuName;
 
         this.title = title;
+
+        this.sound = sound;
 
         size = formatSize(size);
 
@@ -102,20 +111,15 @@ public abstract class MenuHolder implements InventoryHolder {
         }
         MENUS.put(this.menuName, this);
     }
-
-
-    public boolean addItem(ItemStack item, ConfigurationSection config) {
-        if (item == null || item.getType() == Material.AIR || config == null) {
+    public boolean addItem(ItemStack item, MenuItemOption option) {
+        if (item == null || item.getType() == Material.AIR || option == null) {
             return false;
         }
 
-        MenuItemOption option = new MenuItemOption(config);
         int slot = option.getSlot();
-        if (slot < 0 || slot > 53 || slot > this.inventory.getSize() - 1) {
-            return false;
+        if (slot >= 0 && slot <= this.inventory.getSize() - 1) {
+            this.inventory.setItem(slot, item);
         }
-
-        this.inventory.setItem(slot, item);
 
         this.leftScripts.put(slot, option.getLeftScript());
         this.rightScripts.put(slot, option.getRightScript());
@@ -123,6 +127,10 @@ public abstract class MenuHolder implements InventoryHolder {
         this.holder.put(slot, option.getHolder());
 
         return true;
+    }
+
+    public boolean addItem(ItemStack item, ConfigurationSection config) {
+        return addItem(item, new MenuItemOption(config));
     }
 
     public boolean runLeftScript(Player player, int slot) {

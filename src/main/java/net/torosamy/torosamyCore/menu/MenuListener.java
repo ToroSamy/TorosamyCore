@@ -30,6 +30,7 @@ public class MenuListener implements Listener {
         if (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) {
             return;
         }
+        player.playSound(player.getLocation(), menuHolder.sound, 1f,1f);
 
         menuHolder.handleClick(event, player);
     }

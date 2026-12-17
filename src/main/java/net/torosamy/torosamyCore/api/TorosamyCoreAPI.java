@@ -45,11 +45,15 @@ public class TorosamyCoreAPI {
     }
 
     @NonNull
-    public static Sound getSound(String name) {
-        NamespacedKey key = NamespacedKey.minecraft(
-                name.toLowerCase().replace("_", ".")
-        );
+    public static Sound getSound(@Nullable String name) {
+        if (name == null) {
+            return DEFAULT_SOUND;
+        }
+
+        NamespacedKey key = NamespacedKey.minecraft(name.toLowerCase().replace("_", "."));
+
         Sound sound = Registry.SOUNDS.get(key);
+
         if (sound == null) {
             return DEFAULT_SOUND;
         }

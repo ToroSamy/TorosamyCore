@@ -3,6 +3,7 @@ package net.torosamy.torosamyCore.holder;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import net.torosamy.torosamyCore.TorosamyCore;
 import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
+import net.torosamy.torosamyCore.item.data.CustomModel;
 import net.torosamy.torosamyCore.utils.NbtUtil;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -34,14 +35,8 @@ public class HandItemHolder extends PlaceholderExpansion {
             return null;
         }
 
-        EntityEquipment equipment = onlinePlayer.getEquipment();
-        
-        if (equipment == null) {
-            return null;
-        }
+        ItemStack item = onlinePlayer.getEquipment().getItemInMainHand();
 
-        ItemStack item = equipment.getItemInMainHand();
-        
         if ("amount".equals(params)) {
             return String.valueOf(item.getAmount());
         }
@@ -49,9 +44,13 @@ public class HandItemHolder extends PlaceholderExpansion {
         if ("display".equals(params)) {
             return TorosamyCoreAPI.getDisplayName(item);
         }
-        
+
         if ("material".equals(params)) {
             return item.getType().name();
+        }
+
+        if ("custom_model_data".equals(params)) {
+            return String.valueOf(CustomModel.getInstance().getValue(item));
         }
 
         if (params.startsWith("nbt_string")) {
@@ -72,19 +71,6 @@ public class HandItemHolder extends PlaceholderExpansion {
             }
 
             return String.valueOf(NbtUtil.getInteger(item, split[2]));
-        }
-        
-        ItemMeta meta = item.getItemMeta();
-        
-        if (meta == null) {
-            return null;
-        }
-
-        if ("custom_model_data".equals(params)) {
-            if (meta.hasCustomModelData()) {
-                return String.valueOf(meta.getCustomModelData());
-            }
-            return null;
         }
 
         return null;
