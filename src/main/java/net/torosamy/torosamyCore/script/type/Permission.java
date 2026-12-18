@@ -3,6 +3,7 @@ package net.torosamy.torosamyCore.script.type;
 import net.torosamy.torosamyCore.script.ScriptContent;
 import net.torosamy.torosamyCore.script.ScriptResult;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 public class Permission implements Script {
     private static final Permission INSTANCE = new Permission();
@@ -21,7 +22,11 @@ public class Permission implements Script {
     @Override
     // "[permission] custom.permission.test"
     // "[permission|denyScriptKey] custom.permission.test"
-    public ScriptResult handle(Player player, ScriptContent scriptContent) {
+    public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
+        if (player == null) {
+            return ScriptResult.notMatched();
+        }
+
         if (player.hasPermission(scriptContent.getContent())) {
             return ScriptResult.success();
         }

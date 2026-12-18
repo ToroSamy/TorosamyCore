@@ -5,6 +5,7 @@ import net.torosamy.torosamyCore.script.ScriptContent;
 import net.torosamy.torosamyCore.script.ScriptResult;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 public class Title implements Script {
     private static final Title INSTANCE = new Title();
@@ -22,7 +23,11 @@ public class Title implements Script {
 
     // "[title] &6大标题 &e小标题"
     @Override
-    public ScriptResult handle(Player player, ScriptContent scriptContent) {
+    public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
+        if (player == null) {
+            return ScriptResult.notMatched();
+        }
+
         String[] messages = scriptContent.getContent().split(" ", 2);
         if (messages.length == 2) {
             Component bigLine = MessageUtil.component(player, messages[0]);

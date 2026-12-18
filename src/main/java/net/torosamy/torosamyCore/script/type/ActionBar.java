@@ -4,6 +4,7 @@ import net.torosamy.torosamyCore.script.ScriptContent;
 import net.torosamy.torosamyCore.script.ScriptResult;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 public class ActionBar implements Script {
     private static final ActionBar INSTANCE = new ActionBar();
@@ -21,7 +22,11 @@ public class ActionBar implements Script {
 
     // "[action_bar] &6发送一条 action_bar"
     @Override
-    public ScriptResult handle(Player player, ScriptContent scriptContent) {
+    public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
+        if (player == null) {
+            return ScriptResult.notMatched();
+        }
+
         player.sendActionBar(MessageUtil.component(player, scriptContent.getContent()));
 
         return ScriptResult.success();

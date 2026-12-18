@@ -1,9 +1,9 @@
 package net.torosamy.torosamyCore.script.type;
 
-import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyCore.script.ScriptContent;
 import net.torosamy.torosamyCore.script.ScriptResult;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 public class StringCompare implements Script {
     private static final StringCompare INSTANCE = new StringCompare();
@@ -20,7 +20,7 @@ public class StringCompare implements Script {
     }
     // "[string_compare|denyScriptKey] [equals|contains|start_with] left right"
     @Override
-    public ScriptResult handle(Player player, ScriptContent scriptContent) {
+    public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
         ScriptContent optionContent = ScriptContent.spilt(scriptContent.getContent());
         if (optionContent == null) {
             return ScriptResult.fail();

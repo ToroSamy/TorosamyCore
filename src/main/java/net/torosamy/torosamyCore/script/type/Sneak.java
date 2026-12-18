@@ -3,6 +3,7 @@ package net.torosamy.torosamyCore.script.type;
 import net.torosamy.torosamyCore.script.ScriptContent;
 import net.torosamy.torosamyCore.script.ScriptResult;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 public class Sneak implements Script {
     private static final Sneak INSTANCE = new Sneak();
@@ -21,7 +22,11 @@ public class Sneak implements Script {
     @Override
     // "[sneak]"
     // "[sneak|denyScriptKey]"
-    public ScriptResult handle(Player player, ScriptContent scriptContent) {
+    public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
+        if (player == null) {
+            return ScriptResult.notMatched();
+        }
+
         if (player.isSneaking()) {
             return ScriptResult.success();
         }

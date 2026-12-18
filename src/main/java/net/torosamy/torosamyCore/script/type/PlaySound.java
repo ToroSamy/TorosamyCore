@@ -4,6 +4,7 @@ import net.torosamy.torosamyCore.script.ScriptContent;
 import net.torosamy.torosamyCore.script.ScriptResult;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 public class PlaySound implements Script {
     private static final PlaySound INSTANCE = new PlaySound();
@@ -22,7 +23,11 @@ public class PlaySound implements Script {
     // "[sound] block.note_block.pling"
     // "[sound] block.note_block.pling 1.0 1.2"
     @Override
-    public ScriptResult handle(Player player, ScriptContent scriptContent) {
+    public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
+        if (player == null) {
+            return ScriptResult.notMatched();
+        }
+
         String[] values = scriptContent.getContent().strip().split("\\s+");
         if (values.length == 0 || values[0].isEmpty()) {
             return ScriptResult.fail();

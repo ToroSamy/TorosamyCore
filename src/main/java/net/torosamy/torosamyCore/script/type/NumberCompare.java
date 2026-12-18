@@ -4,6 +4,7 @@ import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyCore.script.ScriptContent;
 import net.torosamy.torosamyCore.script.ScriptResult;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 public class NumberCompare implements Script {
     private static final NumberCompare INSTANCE = new NumberCompare();
@@ -20,7 +21,7 @@ public class NumberCompare implements Script {
     }
     // "[number_compare|denyScriptKey] [<|>|==|!=|<=|>=] leftNumber rightNumber"
     @Override
-    public ScriptResult handle(Player player, ScriptContent scriptContent) {
+    public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
         ScriptContent optionContent = ScriptContent.spilt(scriptContent.getContent());
         if (optionContent == null) {
             return ScriptResult.fail();

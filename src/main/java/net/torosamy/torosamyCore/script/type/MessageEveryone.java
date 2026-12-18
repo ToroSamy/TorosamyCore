@@ -6,6 +6,7 @@ import net.torosamy.torosamyCore.script.ScriptResult;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 public class MessageEveryone implements Script {
     private static final MessageEveryone INSTANCE = new MessageEveryone();
@@ -23,7 +24,7 @@ public class MessageEveryone implements Script {
 
     // "[message_everyone] [other|self] &6给所有人发送一条关于[自己|该玩家]变量的 message"
     @Override
-    public ScriptResult handle(Player player, ScriptContent scriptContent) {
+    public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
         ScriptContent optionContent = ScriptContent.spilt(scriptContent.getContent());
         if (optionContent == null) {
             return ScriptResult.fail();

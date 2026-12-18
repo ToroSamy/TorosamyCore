@@ -5,6 +5,7 @@ import net.torosamy.torosamyCore.script.ScriptResult;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 public class Log implements Script {
     private static final Log INSTANCE = new Log();
@@ -22,7 +23,7 @@ public class Log implements Script {
 
     // "[log] &e只输出到后台"
     @Override
-    public ScriptResult handle(Player player, ScriptContent scriptContent) {
+    public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
         Bukkit.getConsoleSender().sendMessage(MessageUtil.component(player, scriptContent.getContent().strip()));
 
         return ScriptResult.success();

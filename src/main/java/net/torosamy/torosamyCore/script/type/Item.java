@@ -3,10 +3,10 @@ package net.torosamy.torosamyCore.script.type;
 import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyCore.script.ScriptContent;
 import net.torosamy.torosamyCore.script.ScriptResult;
-import net.torosamy.torosamyCore.utils.NbtUtil;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +27,11 @@ public class Item implements Script {
 
     // "[item] [take|judge] material amount"
     @Override
-    public ScriptResult handle(Player player, ScriptContent scriptContent) {
+    public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
+        if (player == null) {
+            return ScriptResult.notMatched();
+        }
+
         ScriptContent optionContent = ScriptContent.spilt(scriptContent.getContent());
         if (optionContent == null) {
             return ScriptResult.fail();

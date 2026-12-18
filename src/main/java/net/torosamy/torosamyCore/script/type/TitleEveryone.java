@@ -7,6 +7,7 @@ import net.torosamy.torosamyCore.script.ScriptResult;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 public class TitleEveryone implements Script {
     private static final TitleEveryone INSTANCE = new TitleEveryone();
@@ -24,7 +25,7 @@ public class TitleEveryone implements Script {
 
     // "[title_everyone] [other|self] &6大标题 &e小标题"
     @Override
-    public ScriptResult handle(Player player, ScriptContent scriptContent) {
+    public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
         ScriptContent optionContent = ScriptContent.spilt(scriptContent.getContent());
         if (optionContent == null) {
             return ScriptResult.fail();
