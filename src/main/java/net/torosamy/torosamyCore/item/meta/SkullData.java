@@ -2,28 +2,28 @@ package net.torosamy.torosamyCore.item.meta;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
-import me.clip.placeholderapi.PlaceholderAPI;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.torosamy.torosamyCore.config.ConfigUtil;
 import net.torosamy.torosamyCore.config.MainConfig;
 import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
-import org.bukkit.profile.PlayerTextures;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-import java.net.URI;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.UUID;
 
 public class SkullData implements MetaManager {
     private static final SkullData instance = new SkullData();
-    private static final String TEXTURE_URL = "https://textures.minecraft.net/texture/";
+    private static final String TEXTURE_HTTP_URL_PREFIX = "http://textures.minecraft.net/texture/";
+    private static final String TEXTURE_HTTPS_URL_PREFIX = "https://textures.minecraft.net/texture/";
     private static final String TEXTURES_PROPERTY = "textures";
     private static final String DEFAULT_OWNER = "TorosamyHead";
 
@@ -36,7 +36,7 @@ public class SkullData implements MetaManager {
 
     public boolean hasHeadConfig(@NonNull ConfigurationSection config) {
         MainConfig.ItemAttributeKeys keys = ConfigUtil.MAIN_CONFIG.itemAttributeKeys;
-        return config.isSet(keys.headTexture) || config.isSet(keys.headOwner) || config.isSet(keys.headValue);
+        return config.isSet(keys.headTexture);
     }
 
     @Override
@@ -47,91 +47,121 @@ public class SkullData implements MetaManager {
 
         MainConfig.ItemAttributeKeys keys = ConfigUtil.MAIN_CONFIG.itemAttributeKeys;
 
-        String value = resolve(player, config.getString(keys.headValue, null));
-        if (value != null && !value.isBlank()) {
-            String signature = resolve(player, config.getString(keys.headSignature, ""));
-            applyProfileProperty(skullMeta, value, signature);
+        String texture = config.getString(keys.headTexture, null);
+        if (texture == null || texture.isBlank()) {
             return;
         }
 
-        String texture = resolve(player, config.getString(keys.headTexture, null));
-        if (texture != null && !texture.isBlank()) {
-            applyTexture(skullMeta, texture);
+        applyTexture(skullMeta, texture);
+    }
+
+    public void setValue(@NonNull ItemStack item, @NonNull Player player) {
+        if (!(item.getItemMeta() instanceof SkullMeta meta)) {
             return;
         }
 
-        String owner = resolve(player, config.getString(keys.headOwner, null));
-        if (owner != null && !owner.isBlank()) {
-            OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(owner);
-            skullMeta.setOwningPlayer(offlinePlayer);
-        }
+        meta.setOwningPlayer(player);
+
+        item.setItemMeta(meta);
     }
 
-    @Nullable
-    private static String resolve(Player player, @Nullable String value) {
-        if (value == null || value.isBlank() || player == null) {
-            return value;
+    public void setValue(@NonNull ItemStack item, @NonNull String texture) {
+        if (!(item.getItemMeta() instanceof SkullMeta meta)) {
+            return;
         }
-        return PlaceholderAPI.setPlaceholders(player, value);
+
+        applyTexture(meta, texture);
+
+        item.setItemMeta(meta);
     }
 
-    private static void applyTexture(SkullMeta skullMeta, String texture) {
-        String urlString = texture.startsWith("http://") || texture.startsWith("https://")
-                ? texture
-                : TEXTURE_URL + texture;
 
+    private void applyTexture(SkullMeta skullMeta, String texture) {
         try {
-            URL skin = URI.create(urlString).toURL();
-            PlayerProfile profile = Bukkit.createProfile(
-                    UUID.nameUUIDFromBytes(("torosamycore:head:" + texture).getBytes(StandardCharsets.UTF_8)),
-                    DEFAULT_OWNER
+            JsonObject skin = new JsonObject();
+            skin.addProperty("url", TEXTURE_HTTPS_URL_PREFIX + texture);
+            JsonObject textures = new JsonObject();
+            textures.add("SKIN", skin);
+            JsonObject root = new JsonObject();
+            root.add("textures", textures);
+
+            String propertyValue = Base64.getEncoder().encodeToString(
+                    root.toString().getBytes(StandardCharsets.UTF_8)
             );
-            PlayerTextures textures = profile.getTextures();
-            textures.setSkin(skin);
-            profile.setTextures(textures);
-            skullMeta.setOwnerProfile(profile);
+
+            UUID uuid = UUID.nameUUIDFromBytes(("torosamycore:head:" + texture).getBytes(StandardCharsets.UTF_8));
+            PlayerProfile profile = Bukkit.createProfile(uuid, DEFAULT_OWNER);
+
+            profile.setProperty(new ProfileProperty(TEXTURES_PROPERTY, propertyValue));
+            skullMeta.setPlayerProfile(profile);
         } catch (Exception ignored) {
         }
     }
 
-    private static void applyProfileProperty(SkullMeta skullMeta, String value, String signature) {
-        try {
-            PlayerProfile profile = Bukkit.createProfile(
-                    UUID.nameUUIDFromBytes(("torosamycore:head:" + value).getBytes(StandardCharsets.UTF_8)),
-                    DEFAULT_OWNER
-            );
-            profile.setProperty(new ProfileProperty(TEXTURES_PROPERTY, value, signature == null ? "" : signature));
-            skullMeta.setOwnerProfile(profile);
-        } catch (Exception ignored) {
+    public @Nullable String getValue(@NonNull ItemStack item) {
+        if (!(item.getItemMeta() instanceof SkullMeta skullMeta)) {
+            return null;
         }
+
+        PlayerProfile profile = skullMeta.getPlayerProfile();
+        if (profile == null) {
+            return null;
+        }
+
+        return extractTexture(findTexturesProperty(profile));
     }
 
     @Override
     public void setConfig(@NonNull ItemStack item, @NonNull ConfigurationSection config) {
-        if (!(item.getItemMeta() instanceof SkullMeta skullMeta)) {
+        String texture = getValue(item);
+
+        if (texture == null) {
             return;
         }
 
         MainConfig.ItemAttributeKeys keys = ConfigUtil.MAIN_CONFIG.itemAttributeKeys;
+        config.set(keys.headTexture, texture);
+    }
 
-        org.bukkit.profile.PlayerProfile profile = skullMeta.getOwnerProfile();
-        if (profile == null) {
-            return;
-        }
-
-        PlayerTextures textures = profile.getTextures();
-        if (textures != null) {
-            URL skin = textures.getSkin();
-            if (skin != null) {
-                String url = skin.toString();
-                config.set(keys.headTexture, url.startsWith(TEXTURE_URL) ? url.substring(TEXTURE_URL.length()) : url);
-                return;
+    @Nullable
+    private ProfileProperty findTexturesProperty(@NonNull PlayerProfile profile) {
+        for (ProfileProperty property : profile.getProperties()) {
+            if (TEXTURES_PROPERTY.equals(property.getName())) {
+                return property;
             }
         }
+        return null;
+    }
 
-        OfflinePlayer owner = skullMeta.getOwningPlayer();
-        if (owner != null && owner.getName() != null) {
-            config.set(keys.headOwner, owner.getName());
+    @Nullable
+    private String extractTexture(@Nullable ProfileProperty property) {
+        if (property == null || property.getValue().isBlank()) {
+            return null;
+        }
+
+        try {
+            String json = new String(Base64.getDecoder().decode(property.getValue()), StandardCharsets.UTF_8);
+            JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+            JsonObject textures = root.getAsJsonObject("textures");
+            if (textures == null) {
+                return null;
+            }
+
+            JsonObject skin = textures.getAsJsonObject("SKIN");
+            if (skin == null) {
+                return null;
+            }
+
+            JsonElement urlElement = skin.get("url");
+            if (urlElement == null || !urlElement.isJsonPrimitive()) {
+                return null;
+            }
+
+            return urlElement.getAsString()
+                    .replace(TEXTURE_HTTPS_URL_PREFIX, "")
+                    .replace(TEXTURE_HTTP_URL_PREFIX, "");
+        } catch (Exception ignored) {
+            return null;
         }
     }
 }

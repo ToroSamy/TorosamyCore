@@ -13,13 +13,17 @@ import java.util.List;
 import java.util.Map;
 
 public class ScriptOption {
-    private final List<String> scripts = new ArrayList<>();
+    protected final List<String> scripts = new ArrayList<>();
 
-    private final Map<String, List<String>> denyScripts = new HashMap<>();
+    protected final Map<String, List<String>> denyScripts = new HashMap<>();
 
-    private final Map<String, String> holders = new HashMap<>();
+    protected final Map<String, String> holders = new HashMap<>();
 
-    private final String name;
+    protected final String name;
+
+    public ScriptOption(@NonNull String name) {
+        this(new YamlConfiguration(), name);
+    }
 
     public ScriptOption(@NonNull ConfigurationSection config, @NonNull String name) {
         this.name = name;
