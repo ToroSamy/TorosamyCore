@@ -207,12 +207,6 @@ public class TorosamyCoreAPI {
     }
 
     
-    public static boolean isPlayerStill(Location current, Location start) {
-        return current.getX() == start.getX() &&
-                current.getY() == start.getY() &&
-                current.getZ() == start.getZ();
-    }
-    
     public static boolean isCustomItem(ItemStack item) {
         if (item == null || item.getType() == Material.AIR) {
             return false;

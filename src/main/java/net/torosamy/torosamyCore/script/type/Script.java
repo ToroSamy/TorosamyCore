@@ -13,4 +13,16 @@ public interface Script {
     default boolean match(ScriptContent content) {
         return tagName().equals(content.getTag());
     }
+
+    default boolean isCondition() {
+        return false;
+    }
+
+    default ScriptResult conditionResult(ScriptContent content, boolean matched) {
+        if (content.isNegated()) {
+            matched = !matched;
+        }
+
+        return matched ? ScriptResult.success() : ScriptResult.fail(content.getModifier());
+    }
 }

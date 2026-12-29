@@ -64,6 +64,7 @@ public class MainConfig implements IConfigManage {
     public String teleportTaskBigTitle;
     public String teleportTaskSmallTitle;
     public String teleportTaskUnsafe;
+    public Double teleportTaskMoveTolerance;
 
     public ItemStack menuDefaultItem;
 }

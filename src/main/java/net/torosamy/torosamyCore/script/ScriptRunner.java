@@ -1,12 +1,14 @@
 package net.torosamy.torosamyCore.script;
 
 import me.clip.placeholderapi.PlaceholderAPI;
+import net.torosamy.torosamyCore.TorosamyCore;
 import net.torosamy.torosamyCore.config.ConfigUtil;
 import net.torosamy.torosamyCore.script.type.*;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,6 +28,11 @@ public class ScriptRunner {
         this.holders.putAll(holders);
     }
 
+    /**
+     * 执行脚本。遇到 [delay] 时，剩余脚本会在调度成功后立即返回 true，
+     * 延迟部分中的失败与 deny 脚本无法影响本次返回值；
+     * 玩家在调度时或执行前离线会跳过剩余脚本。
+     */
     public boolean run(List<String> scripts) {
         if (depth >= ConfigUtil.MAIN_CONFIG.scriptMaxDepth) {
             Bukkit.getConsoleSender().sendMessage(MessageUtil.component(ConfigUtil.MAIN_CONFIG.scriptMaxDepthMessage));
@@ -42,7 +49,8 @@ public class ScriptRunner {
     }
 
     private boolean runScripts(List<String> scripts) {
-        for (String line : scripts) {
+        for (int i = 0; i < scripts.size(); i++) {
+            String line = scripts.get(i);
             if (line == null || line.isBlank()) {
                 continue;
             }
@@ -71,6 +79,11 @@ public class ScriptRunner {
                 return true;
             }
 
+            if (result.isDelay()) {
+                scheduleDelayed(new ArrayList<>(scripts.subList(i + 1, scripts.size())), result.getDelayTicks());
+                return true;
+            }
+
             if (result.isFailed()) {
                 runDenyScripts(result);
                 return false;
@@ -78,6 +91,24 @@ public class ScriptRunner {
         }
 
         return true;
+    }
+
+    private void scheduleDelayed(List<String> scripts, long delayTicks) {
+        if (scripts.isEmpty() || !isPlayerOnline()) {
+            return;
+        }
+
+        Bukkit.getScheduler().runTaskLater(TorosamyCore.Companion.getInstance(), () -> {
+            if (!isPlayerOnline()) {
+                return;
+            }
+
+            run(scripts);
+        }, delayTicks);
+    }
+
+    private boolean isPlayerOnline() {
+        return player == null || player.isOnline();
     }
 
     private void warnChainBreak(String line) {
@@ -93,6 +124,10 @@ public class ScriptRunner {
     private Script matchType(ScriptContent content) {
         for (Script type : SCRIPT_TYPES) {
             if (type.match(content)) {
+                if (content.isNegated() && !type.isCondition()) {
+                    return null;
+                }
+
                 return type;
             }
         }
@@ -129,6 +164,7 @@ public class ScriptRunner {
 
     private static final List<Script> SCRIPT_TYPES = List.of(
             BreakChain.getInstance(),
+            Delay.getInstance(),
             Permission.getInstance(),
             Sneak.getInstance(),
             ActionBar.getInstance(),
@@ -149,6 +185,8 @@ public class ScriptRunner {
             NumberCompare.getInstance(),
             StringCompare.getInstance(),
             CustomItem.getInstance(),
-            Item.getInstance()
+            Item.getInstance(),
+            Fly.getInstance(),
+            Sprint.getInstance()
     );
 }

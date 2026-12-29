@@ -20,21 +20,24 @@ public class Permission implements Script {
     }
 
     @Override
+    public boolean isCondition() {
+        return true;
+    }
+
+    @Override
     // "[permission] custom.permission.test"
     // "[permission|denyScriptKey] custom.permission.test"
+    // "[!permission] custom.permission.test"
     public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
         if (player == null) {
             return ScriptResult.notMatched();
         }
 
-        if (player.hasPermission(scriptContent.getContent())) {
-            return ScriptResult.success();
+        String permission = scriptContent.getContent().strip();
+        if (permission.isEmpty()) {
+            return ScriptResult.fail();
         }
 
-        if (!scriptContent.getModifier().isEmpty()) {
-            return ScriptResult.fail(scriptContent.getModifier());
-        }
-
-        return ScriptResult.fail();
+        return conditionResult(scriptContent, player.hasPermission(permission));
     }
 }

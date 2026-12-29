@@ -20,21 +20,19 @@ public class Sneak implements Script {
     }
 
     @Override
+    public boolean isCondition() {
+        return true;
+    }
+
+    @Override
     // "[sneak]"
     // "[sneak|denyScriptKey]"
+    // "[!sneak]"
     public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
         if (player == null) {
             return ScriptResult.notMatched();
         }
 
-        if (player.isSneaking()) {
-            return ScriptResult.success();
-        }
-
-        if (!scriptContent.getModifier().isEmpty()) {
-            return ScriptResult.fail(scriptContent.getModifier());
-        }
-
-        return ScriptResult.fail();
+        return conditionResult(scriptContent, player.isSneaking());
     }
 }

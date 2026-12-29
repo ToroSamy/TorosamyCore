@@ -71,7 +71,7 @@ public class TeleportTask extends BukkitRunnable {
                 return;
             }
 
-            if (!TorosamyCoreAPI.isPlayerStill(player.getLocation(), startLocation)) {
+            if (!isPlayerStill(player.getLocation(), startLocation)) {
                 player.sendMessage(MessageUtil.component(ConfigUtil.MAIN_CONFIG.teleportTaskMove));
                 this.cancel();
                 tasks.remove(player.getName());
@@ -98,8 +98,14 @@ public class TeleportTask extends BukkitRunnable {
             tasks.remove(player.getName());
             return;
         }
-
-
     }
-    
+
+    private boolean isPlayerStill(Location current, Location start) {
+        if (current.getWorld() == null || start.getWorld() == null
+                || !current.getWorld().equals(start.getWorld())) {
+            return false;
+        }
+        double tolerance = ConfigUtil.MAIN_CONFIG.teleportTaskMoveTolerance;
+        return current.distanceSquared(start) <= tolerance * tolerance;
+    }
 }

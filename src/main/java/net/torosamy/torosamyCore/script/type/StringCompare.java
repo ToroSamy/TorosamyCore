@@ -18,6 +18,12 @@ public class StringCompare implements Script {
     public String tagName() {
         return "string_compare";
     }
+
+    @Override
+    public boolean isCondition() {
+        return true;
+    }
+
     // "[string_compare|denyScriptKey] [equals|contains|start_with] left right"
     @Override
     public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
@@ -31,16 +37,7 @@ public class StringCompare implements Script {
             return ScriptResult.fail();
         }
 
-
-        if (compare(optionContent.getTag(), values[0], values[1])) {
-            return ScriptResult.success();
-        }
-
-        if (!scriptContent.getModifier().isEmpty()) {
-            return ScriptResult.fail(scriptContent.getModifier());
-        }
-
-        return ScriptResult.fail();
+        return conditionResult(scriptContent, compare(optionContent.getTag(), values[0], values[1]));
     }
 
     private boolean compare(String option, String left, String right) {

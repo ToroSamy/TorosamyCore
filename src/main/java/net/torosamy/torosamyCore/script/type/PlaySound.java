@@ -1,5 +1,7 @@
 package net.torosamy.torosamyCore.script.type;
 
+import net.torosamy.torosamyCore.TorosamyCore;
+import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyCore.script.ScriptContent;
 import net.torosamy.torosamyCore.script.ScriptResult;
 import org.bukkit.SoundCategory;
@@ -33,19 +35,19 @@ public class PlaySound implements Script {
             return ScriptResult.fail();
         }
 
-        float volume = values.length > 1 ? parseFloat(values[1], 1.0f) : 1.0f;
-        float pitch = values.length > 2 ? parseFloat(values[2], 1.0f) : 1.0f;
+        float volume = values.length > 1 ? parseFloat(values[1]) : 1.0f;
+        float pitch = values.length > 2 ? parseFloat(values[2]) : 1.0f;
 
-        player.playSound(player.getLocation(), values[0], SoundCategory.VOICE, volume, pitch);
+        player.playSound(player.getLocation(), TorosamyCoreAPI.getSound(values[0]), SoundCategory.VOICE, volume, pitch);
 
         return ScriptResult.success();
     }
 
-    private float parseFloat(String value, float fallback) {
+    private float parseFloat(String value) {
         try {
             return Float.parseFloat(value);
         } catch (NumberFormatException exception) {
-            return fallback;
+            return (float) 1.0;
         }
     }
 }

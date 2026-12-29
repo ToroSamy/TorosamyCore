@@ -19,6 +19,12 @@ public class NumberCompare implements Script {
     public String tagName() {
         return "number_compare";
     }
+
+    @Override
+    public boolean isCondition() {
+        return true;
+    }
+
     // "[number_compare|denyScriptKey] [<|>|==|!=|<=|>=] leftNumber rightNumber"
     @Override
     public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
@@ -38,15 +44,7 @@ public class NumberCompare implements Script {
             return ScriptResult.fail();
         }
 
-        if (compare(optionContent.getTag(), left, right)) {
-            return ScriptResult.success();
-        }
-
-        if (!scriptContent.getModifier().isEmpty()) {
-            return ScriptResult.fail(scriptContent.getModifier());
-        }
-
-        return ScriptResult.fail();
+        return conditionResult(scriptContent, compare(optionContent.getTag(), left, right));
     }
 
     private boolean compare(String option, int left, int right) {

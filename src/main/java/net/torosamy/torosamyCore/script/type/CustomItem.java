@@ -26,6 +26,11 @@ public class CustomItem implements Script {
         return "custom_item";
     }
 
+    @Override
+    public boolean isCondition() {
+        return true;
+    }
+
     // "[custom_item] [take|judge] keyNBT value amount"
     @Override
     public ScriptResult handle(@Nullable Player player, ScriptContent scriptContent) {
@@ -35,6 +40,11 @@ public class CustomItem implements Script {
 
         ScriptContent optionContent = ScriptContent.spilt(scriptContent.getContent());
         if (optionContent == null) {
+            return ScriptResult.fail();
+        }
+
+        String mode = optionContent.getTag();
+        if (!mode.equals("take") && !mode.equals("judge")) {
             return ScriptResult.fail();
         }
 
@@ -49,26 +59,18 @@ public class CustomItem implements Script {
         }
 
         List<ItemStack> items = hasItem(player, amount, contentValues[0], contentValues[1]);
-        if (!items.isEmpty()) {
-            String mode = optionContent.getTag();
+        boolean hasEnough = !items.isEmpty();
+        boolean matched = scriptContent.isNegated() ? !hasEnough : hasEnough;
 
-            if (mode.equals("take")) {
-                takeItem(items, amount);
-                return ScriptResult.success();
-            }
-
-            if (mode.equals("judge")) {
-                return ScriptResult.success();
-            }
-
-            return ScriptResult.fail();
-        }
-
-        if (!scriptContent.getModifier().isEmpty()) {
+        if (!matched) {
             return ScriptResult.fail(scriptContent.getModifier());
         }
 
-        return ScriptResult.fail();
+        if (mode.equals("take") && hasEnough) {
+            takeItem(items, amount);
+        }
+
+        return ScriptResult.success();
     }
 
     private void takeItem(List<ItemStack> items, int amount) {

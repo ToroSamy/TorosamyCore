@@ -79,12 +79,14 @@ Torosamy 系列 Paper 插件共用的**基础库插件**：脚本引擎、物品
 | `[log] 文本` | 只输出到后台 |
 | `[close]` | 关闭玩家当前打开的界面 |
 | `[break]` | 中断后续脚本（视为成功） |
+| `[delay] 20` | 延迟 20 tick 后继续执行剩余脚本；支持 `2s`（秒）或 `20t`（tick），裸数字按 tick 解析 |
 | `[permission] some.permission` | 条件：玩家拥有该权限 |
 | `[sneak]` | 条件：玩家正在潜行 |
 | `[item] [take\|judge] DIAMOND 1` | 条件 / 消耗：背包内是否有（并扣除）指定原版物品 |
 | `[custom_item] [take\|judge] key value 1` | 同上，但匹配 TorosamyCore 自定义物品的 NBT |
-| `[number_compare\|denyKey] > 10 5` | 数值比较，失败时跳转 `denyKey` 对应的 deny 脚本 |
-| `[string_compare\|denyKey] equals hello hello` | 字符串比较（`equals` / `contains` / `start_with`） |
+| `[number_compare\|denyKey] [>] 10 5` | 数值比较，失败时跳转 `denyKey` 对应的 deny 脚本 |
+| `[string_compare\|denyKey] [equals] hello hello` | 字符串比较（`equals` / `contains` / `start_with`） |
+| `[!permission] some.permission` | 条件取反：标签名前加 `!`，支持所有条件标签（如 `[!sneak]`、`[!number_compare\|denyKey] [>=] 10 5`） |
 
 示例（写在任意插件的物品或菜单配置里）：
 
@@ -98,7 +100,9 @@ rightScript:
 
 注意：
 
-- 条件脚本不满足时会视为"不匹配"继续往下走；`[number_compare]` / `[string_compare]` 失败会执行对应 deny 脚本。
+- 条件脚本不满足时会视为"不匹配"中断；`[number_compare]` / `[string_compare]` 失败会执行对应 deny 脚本。
+- 条件标签支持在标签名前加 `!` 取反，例如 `[!permission]`、`[!sneak]`、`[!sprint]`、`[!fly]`、`[!item]`、`[!custom_item]`、`[!number_compare|denyKey]`、`[!string_compare|denyKey]`；动作标签加 `!` 会被视为解析失败并跳过。`[!item] [take] ...` / `[!custom_item] [take] ...` 只做反向判定，不会扣除物品。
+- `[delay]` 之后的剩余脚本行会调度到延迟任务执行；`runScripts` 在调度成功后立即返回 `true`，延迟部分中的失败结果与 deny 脚本无法影响本次返回值。玩家在调度时或执行前离线会跳过剩余脚本；`player` 为 `null` 时照常调度。
 - 嵌套调用受 `script-max-depth` 限制；解析失败的行会被跳过并在后台提示（`script-chain-break-message`）。
 
 ## 物品生成

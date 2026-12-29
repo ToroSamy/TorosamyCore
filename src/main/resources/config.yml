@@ -63,3 +63,4 @@ teleport-task-move: "&b[服务器娘]&c因在倒计时期间移动而取消传�
 teleport-task-big-title: "&a传送将于 &e%s &a秒开始"
 teleport-task-small-title: "&a请勿移动"
 teleport-task-unsafe: "&b[服务器娘]&c因传送地点出现错误而取消传送"
+teleport-task-move-tolerance: 0.75

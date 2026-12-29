@@ -4,8 +4,6 @@ import net.torosamy.torosamyCore.commands.CommandUtil
 import net.torosamy.torosamyCore.config.ConfigUtil
 import net.torosamy.torosamyCore.holder.HandItemHolder
 import net.torosamy.torosamyCore.holder.NearbyHolder
-import net.torosamy.torosamyCore.holder.RandomNumberHolder
-import net.torosamy.torosamyCore.holder.TimeHolder
 import net.torosamy.torosamyCore.menu.MenuListener
 import net.torosamy.torosamyCore.request.RequestManager
 import net.torosamy.torosamyCore.request.RequestCancelListener
@@ -17,9 +15,7 @@ import org.bukkit.plugin.java.JavaPlugin
 class TorosamyCore : JavaPlugin() {
     companion object{
         private lateinit var plugin: TorosamyCore
-        val RANDOM_NUMBER_HOLDER: RandomNumberHolder = RandomNumberHolder()
         val NEARBY_HOLDER: NearbyHolder = NearbyHolder()
-        val TIME_HOLDER: TimeHolder = TimeHolder()
         val HAND_ITEM_HOLDER: HandItemHolder = HandItemHolder()
         fun getInstance(): TorosamyCore {
             return plugin
@@ -33,9 +29,8 @@ class TorosamyCore : JavaPlugin() {
         ConfigUtil.reloadConfig()
         server.pluginManager.registerEvents(MenuListener(), this)
         server.pluginManager.registerEvents(RequestCancelListener(), this)
-        RANDOM_NUMBER_HOLDER.register()
+
         NEARBY_HOLDER.register()
-        TIME_HOLDER.register()
         HAND_ITEM_HOLDER.register()
         RequestManager.start()
         
