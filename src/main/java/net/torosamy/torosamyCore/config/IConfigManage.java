@@ -2,6 +2,7 @@ package net.torosamy.torosamyCore.config;
 
 import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyCore.menu.MenuItemOption;
+import net.torosamy.torosamyCore.script.ScriptOption;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
@@ -70,6 +71,12 @@ public interface IConfigManage {
 
                 if (o instanceof MenuItemOption menuItemOption) {
                     ConfigurationSection optionConfig = menuItemOption.getConfig();
+                    config.set(configKey, optionConfig);
+                    continue;
+                }
+
+                if (o instanceof ScriptOption scriptOption) {
+                    ConfigurationSection optionConfig = scriptOption.getConfig();
                     config.set(configKey, optionConfig);
                     continue;
                 }
@@ -154,6 +161,15 @@ public interface IConfigManage {
                     ConfigurationSection menuItemOptionSection = config.getConfigurationSection(configKey);
                     if (menuItemOptionSection != null) {
                         MenuItemOption option = new MenuItemOption(menuItemOptionSection);
+                        declaredField.set(this, option);
+                    }
+                    continue;
+                }
+
+                if (ScriptOption.class.isAssignableFrom(declaredField.getType())) {
+                    ConfigurationSection scriptOptionSection = config.getConfigurationSection(configKey);
+                    if (scriptOptionSection != null) {
+                        ScriptOption option = new ScriptOption(scriptOptionSection, configKey);
                         declaredField.set(this, option);
                     }
                     continue;
