@@ -55,17 +55,7 @@ public class CustomModel implements DataManager{
         item.setData(DataComponentTypes.CUSTOM_MODEL_DATA, builder.build());
     }
 
-    public int getValue(@NonNull ItemStack item) {
-        CustomModelData customModelData = item.getData(DataComponentTypes.CUSTOM_MODEL_DATA);
-        if (customModelData == null) {
-            return -1;
-        }
-
-        List<Float> floats = customModelData.floats();
-        if (floats.isEmpty()) {
-            return -1;
-        }
-
-        return floats.getFirst().intValue();
+    public CustomModelData getValue(@NonNull ItemStack item) {
+        return item.getData(DataComponentTypes.CUSTOM_MODEL_DATA);
     }
 }

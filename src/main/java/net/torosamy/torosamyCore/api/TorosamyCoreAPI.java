@@ -2,6 +2,7 @@ package net.torosamy.torosamyCore.api;
 
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.torosamy.torosamyCore.item.data.CustomModel;
 import net.torosamy.torosamyCore.script.ScriptRunner;
 import net.torosamy.torosamyCore.item.*;
 import net.torosamy.torosamyCore.item.meta.DisplayName;
@@ -225,11 +226,9 @@ public class TorosamyCoreAPI {
         if (meta.hasLore()) {
             return true;
         }
-        // 检查是否有自定义模型数据 (CustomModelData)，常用于自定义物品贴图
-        if (meta.hasCustomModelData()) {
-            if (meta.getCustomModelData() != 0) {
-                return true;
-            }
+
+        if (CustomModel.getInstance().getValue(item) != null) {
+            return true;
         }
         
         return !meta.getItemFlags().isEmpty();
