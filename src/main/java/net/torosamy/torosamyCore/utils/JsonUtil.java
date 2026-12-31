@@ -10,6 +10,19 @@ public final class JsonUtil {
     private JsonUtil() {
     }
 
+
+    public static @Nullable JsonObject getRoot(String json) {
+        if (json == null || json.isBlank()) {
+            return null;
+        }
+        try {
+            JsonElement parsed = JsonParser.parseString(json);
+            return parsed.isJsonObject() ? parsed.getAsJsonObject() : null;
+        } catch (Exception exception) {
+            return null;
+        }
+    }
+
     public static @Nullable JsonObject getRoot(byte @NonNull [] message) {
         String json = new String(message, StandardCharsets.UTF_8);
         if (json.isBlank()) {
